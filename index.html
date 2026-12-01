@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Document Tracker (Drive)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f1;--surface:#fff;--ink:#1a2826;--muted:#697673;--line:#e0e6e2;--brand:#1f7a5c;--on-brand:#fff;--a:#1f7a5c;--a-bg:#e1f2ea;--s:#b86e00;--s-bg:#fdefd6;--d:#b3392f;--d-bg:#f9e2df;--m:#46567a;--m-bg:#e5e9f4;--shadow:0 1px 2px rgba(20,40,35,.06),0 6px 18px rgba(20,40,35,.06);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111716;--surface:#1b2322;--ink:#e8eeec;--muted:#93a09d;--line:#2c3735;--brand:#5fd0a5;--on-brand:#0b1a14;--a:#5fd0a5;--a-bg:#1a3a2f;--s:#f0b45a;--s-bg:#3b2e14;--d:#f08a80;--d-bg:#401f1c;--m:#9fb0e0;--m-bg:#252c43;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111716;--surface:#1b2322;--ink:#e8eeec;--muted:#93a09d;--line:#2c3735;--brand:#5fd0a5;--on-brand:#0b1a14;--a:#5fd0a5;--a-bg:#1a3a2f;--s:#f0b45a;--s-bg:#3b2e14;--d:#f08a80;--d-bg:#401f1c;--m:#9fb0e0;--m-bg:#252c43;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1,h2,h3{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:14px 0 10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font-size:26px;letter-spacing:-.02em}
+button,.btn{font:inherit;font-size:14px;font-weight:500;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:600}
+:is(button,.btn,input,select,a):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.search{display:flex;gap:8px}
+.search .field{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-width:0}
+.search input{flex:1;border:0;background:transparent;font:inherit;color:var(--ink);min-height:42px;min-width:0;outline:0}
+.search .field:focus-within{border-color:var(--brand)}
+.search svg{width:18px;height:18px;flex:none;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
+.search .go .gi{display:none;stroke:currentColor}.search .go{min-height:44px;padding:0 16px;background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:600;border-radius:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:99px;min-height:34px;padding:0 14px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip i{font-style:normal;opacity:.6;margin-left:6px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:12px}
+.tabs button{border:0;background:transparent;min-height:40px;padding:0 4px;font-size:13px;border-radius:9px;flex-direction:column;line-height:1.15}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tabs b{font-weight:600}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;padding-top:8px;padding-bottom:48px}
+.col{display:none}.col.on{display:block}
+.col>h2{font-size:17px;display:flex;align-items:center;gap:8px;padding:6px 2px 10px}
+.col>h2 i{font:600 12px Inter,sans-serif;border-radius:99px;padding:2px 9px;font-style:normal}
+.k-a>h2 i{background:var(--a-bg);color:var(--a)}.k-d>h2 i{background:var(--d-bg);color:var(--d)}.k-m>h2 i{background:var(--m-bg);color:var(--m)}
+.grp{margin-bottom:14px}
+.gh{font-size:13px;font-weight:600;color:var(--muted);margin:4px 2px 8px;display:flex;justify-content:space-between;font-family:Inter,sans-serif}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);display:grid;grid-template-columns:44px 1fr;gap:4px 12px}
+.tile{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 18px "Bricolage Grotesque",sans-serif}
+.c-a .tile{background:var(--a-bg);color:var(--a)}.c-d .tile{background:var(--d-bg);color:var(--d)}.c-m .tile{background:var(--m-bg);color:var(--m)}
+.info{min-width:0}
+.info b{display:block;font-weight:600;word-break:break-word}
+.meta{color:var(--muted);font-size:12.5px;margin-top:1px;word-break:break-word}
+.pill{display:inline-block;font-size:12px;font-weight:500;border-radius:99px;padding:2px 10px;margin-top:6px}
+.p-ok{background:var(--a-bg);color:var(--a)}.p-soon{background:var(--s-bg);color:var(--s)}.p-dead{background:var(--d-bg);color:var(--d)}.p-man{background:var(--m-bg);color:var(--m)}
+.row{grid-column:1/-1;display:flex;gap:6px;margin-top:8px}
+.row>*{flex:1;font-size:13px;padding:0 8px}
+.empty{color:var(--muted);text-align:center;padding:26px 12px;border:1px dashed var(--line);border-radius:16px;font-size:14px}
+.note{color:var(--muted);font-size:13px;padding:0 16px 24px;max-width:1180px;margin:0 auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+.modal.on{display:flex}
+.sheet{background:var(--surface);border-radius:18px;width:min(520px,100%);max-height:100%;overflow:auto;padding:18px}
+.sheet.wide{width:min(900px,100%);height:min(85vh,100%);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.sheet h2{font-size:20px;margin-bottom:12px}
+form{display:grid;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+form input:not([type=checkbox]){font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;min-width:0}
+form input:disabled{opacity:.45}
+.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:14px}
+.chk input{width:20px;height:20px}
+.acts{display:flex;gap:8px}.acts>*{flex:1;min-height:44px}
+.vtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.vbody{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:8px;min-height:0}
+.vbody img{max-width:100%;max-height:100%}.vbody iframe{width:100%;height:100%;border:0}
+.vbody pre{white-space:pre-wrap;align-self:flex-start;width:100%;margin:0;font-size:13px}
+#msg{min-height:1.4em;padding-bottom:0}
+@media (min-width:901px){.tabs{display:none}.col{display:block}}
+@media (max-width:900px){.board{padding-top:4px}}
+@media (max-width:600px){.modal{align-items:flex-end;padding:0}.sheet{border-radius:20px 20px 0 0;width:100%;max-height:92%;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}.sheet.wide{border-radius:0;height:100%;max-height:100%}h1{font-size:23px}.search .go span{display:none}.search .go .gi{display:block}.search .go{padding:0 14px}}
+[hidden]{display:none!important}
+.row{flex-wrap:wrap}.row>*{min-width:84px}
+.card{transition:box-shadow .15s}
+@media (hover:hover){.card:hover{box-shadow:0 2px 4px rgba(20,40,35,.08),0 10px 26px rgba(20,40,35,.12)}}
+button:active,.btn:active{transform:scale(.97)}
+@media (pointer:coarse){button,.btn{min-height:44px}.chip{min-height:40px}}
+.hbtns{display:flex;gap:8px;align-items:center}
+.fab{display:none}
+@media (min-width:601px) and (max-width:900px){.grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.grp .gh{grid-column:1/-1;margin-bottom:0}.grp .card{margin-bottom:0}}
+@media (min-width:901px) and (max-width:1100px){.board{gap:12px}.row>*{min-width:0;padding:0 6px}}
+@media (max-width:600px){.wrap{padding:0 12px}#addBtn{display:none}.fab{display:flex;align-items:center;justify-content:center;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;width:56px;height:56px;border-radius:50%;padding:0;font-size:28px;background:var(--brand);color:var(--on-brand);border-color:var(--brand);box-shadow:0 6px 20px rgba(0,0,0,.25)}.board{padding-bottom:96px}.hbtns .btxt{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <div class="top"><h1>Documents</h1><div class="hbtns"><button id="drvBtn" type="button">Connect Drive</button><button id="setBtn" type="button" aria-label="Drive setup">Setup</button><button class="primary" id="addBtn" type="button">+ Add document</button></div></div>
+  <div class="search" role="search">
+    <div class="field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search by name, category or file" aria-label="Search documents" autocomplete="off">
+    </div>
+    <button class="go" id="go" type="button" aria-label="Search"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+  <div class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-k="a" type="button"></button>
+    <button role="tab" data-k="d" type="button"></button>
+    <button role="tab" data-k="m" type="button"></button>
+  </div>
+</div></div>
+
+<main class="wrap board" id="board">
+  <section class="col k-a" data-k="a"><h2>Active <i id="ca">0</i></h2><div id="la"></div></section>
+  <section class="col k-d" data-k="d"><h2>Not active <i id="cd">0</i></h2><div id="ld"></div></section>
+  <section class="col k-m" data-k="m"><h2>Manual documents <i id="cm">0</i></h2><div id="lm"></div></section>
+</main>
+<p class="note" id="msg" role="status"></p>
+<p class="note">Connect Drive to upload attached files and pick existing ones. Without a connection, attached files stay in this browser only and are not on Drive.</p>
+
+<div class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="st">
+  <div class="sheet">
+    <h2 id="st">Google Drive setup</h2>
+    <form id="sf">
+      <label>OAuth Client ID (Web application)<input id="cid" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off"></label>
+      <label>API key (only needed for “Pick a file from Drive”)<input id="akey" placeholder="AIza…" autocomplete="off"></label>
+      <p class="meta">In Google Cloud Console: enable the Google Drive API and Google Picker API, create an OAuth client of type Web application, and add the address where you open this file (for example http://localhost:8000) as an Authorized JavaScript origin. Sign-in will not work if you open the file by double-clicking it.</p>
+      <div class="acts"><button type="button" id="scancel">Cancel</button><button class="primary" type="submit">Save</button></div>
+    </form>
+  </div>
+</div>
+
+<button class="fab" id="fab" type="button" aria-label="Add document">+</button>
+
+<div class="modal" id="formModal" role="dialog" aria-modal="true" aria-labelledby="ft">
+  <div class="sheet">
+    <h2 id="ft">Add document</h2>
+    <form id="f">
+      <label>Document name<input id="name" required placeholder="e.g. Trade licence 2026"></label>
+      <label>Category<input id="cat" list="cats" placeholder="e.g. Licence, Insurance, Identity"></label>
+      <datalist id="cats"></datalist>
+      <label>Google Drive link<input id="link" type="url" placeholder="https://drive.google.com/…"></label>
+      <div class="acts" id="pickRow" hidden><button type="button" id="pickBtn">Pick a file from Drive</button></div>
+      <label class="chk"><input id="noexp" type="checkbox"> Manual document (no expiry date)</label>
+      <label>Expiry date<input id="exp" type="date"></label>
+      <label>Or attach a file from your device<input id="file" type="file"></label>
+      <label class="chk" id="upRow" hidden><input id="upDrive" type="checkbox" checked> Upload the attached file to Google Drive</label>
+      <div class="acts"><button type="button" id="cancel">Cancel</button><button class="primary" id="save" type="submit">Add document</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <div class="sheet wide">
+    <div class="vtop"><b id="vtitle"></b><button type="button" id="vclose">Close</button></div>
+    <div class="vbody" id="vbody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='doc-tracker-v1',docs=[],editId=null,pendingDelete=null,tab='a',cat='All',cur=null,dbp=null;
+  var $=function(id){return document.getElementById(id)};
+  var NAMES={a:'Active',d:'Not active',m:'Manual'};
+
+  function load(){
+    try{var r=localStorage.getItem(KEY);if(r){docs=JSON.parse(r);return}}catch(e){}
+    var t=new Date(),d=function(n){var x=new Date(t.getTime()+n*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+    docs=[
+      {id:1,name:'Trade licence',cat:'Licence',link:'',expiry:d(210)},
+      {id:2,name:'Vehicle insurance',cat:'Insurance',link:'',expiry:d(12)},
+      {id:3,name:'Health insurance',cat:'Insurance',link:'',expiry:d(160)},
+      {id:4,name:'Rent agreement',cat:'Contract',link:'',expiry:d(-20)},
+      {id:5,name:'Company PAN card',cat:'Identity',link:'',expiry:null},
+      {id:6,name:'Brand guidelines',cat:'Reference',link:'',expiry:null}
+    ];
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(docs))}catch(e){}}
+  function msg(t){$('msg').textContent=t||''}
+  function daysLeft(s){var p=s.split('-'),e=new Date(+p[0],+p[1]-1,+p[2]),n=new Date();n=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((e-n)/864e5)}
+  function plural(n){return n+(n===1?' day':' days')}
+  function kind(d){return !d.expiry?'m':daysLeft(d.expiry)<0?'d':'a'}
+  function catOf(d){return d.cat||'Uncategorised'}
+  function size(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+  function driveId(u){var m=/\/d\/([\w-]{10,})/.exec(u||'')||/[?&]id=([\w-]{10,})/.exec(u||'');return m?m[1]:null}
+
+  function idb(){
+    if(!dbp)dbp=new Promise(function(res,rej){try{var r=indexedDB.open('doc-tracker-files',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}});
+    return dbp;
+  }
+  function idbPut(id,b){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('f','readwrite');t.objectStore('f').put(b,id);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+  function idbGet(id){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction('f').objectStore('f').get(id);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+  function idbDel(id){idb().then(function(db){db.transaction('f','readwrite').objectStore('f').delete(id)}).catch(function(){})}
+
+  function closeView(){$('viewModal').classList.remove('on');$('vbody').innerHTML='';if(cur){URL.revokeObjectURL(cur);cur=null}}
+  function openView(d){
+    msg('');
+    idbGet(d.id).then(function(b){
+      if(!b){msg('This file is not stored in this browser. Attach it again to view it.');return}
+      $('vtitle').textContent=d.file.name;var body=$('vbody'),el;body.innerHTML='';
+      cur=URL.createObjectURL(b);var t=d.file.type||'';
+      if(t.indexOf('image/')===0){el=document.createElement('img');el.src=cur;el.alt=d.file.name}
+      else if(t==='application/pdf'){el=document.createElement('iframe');el.src=cur;el.title=d.file.name}
+      else if(t.indexOf('text/')===0){el=document.createElement('pre');b.text().then(function(x){el.textContent=x})}
+      else{el=document.createElement('p');el.className='empty';el.textContent='No preview for this file type. Use Download to open it.'}
+      body.appendChild(el);$('viewModal').classList.add('on');
+    }).catch(function(){msg('Could not open the stored file.')});
+  }
+  function download(d){
+    msg('');
+    if(!window.claude||!window.claude.use){idbGet(d.id).then(function(b){if(b)saveBlob(b,d.file.name)});return}
+    window.claude.use('downloads').then(function(dl){
+      if(!dl){idbGet(d.id).then(function(b){if(b)saveBlob(b,d.file.name)});return}
+      return idbGet(d.id).then(function(b){
+        if(!b){msg('This file is not stored in this browser. Attach it again to download it.');return}
+        return dl.save({filename:d.file.name,data:b});
+      });
+    }).catch(function(e){if(e&&e.code!=='declined')msg('Could not save the file'+(e&&e.code==='rejected_extension'?': this file type cannot be downloaded from here.':'.'))});
+  }
+
+  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function link(label,href){var a=mk('a','btn',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
+
+  function card(d,k){
+    var el=mk('div','card c-'+k),n=d.expiry?daysLeft(d.expiry):0,id=driveId(d.link),https=/^https:\/\//.test(d.link||'');
+    el.appendChild(mk('div','tile',(d.name.trim()[0]||'?').toUpperCase()));
+    var info=mk('div','info');info.appendChild(mk('b','',d.name));
+    var src=d.link&&https?'On Google Drive':d.file?'Not on Drive yet · '+d.file.name+' ('+size(d.file.size)+')':'No file attached';
+    info.appendChild(mk('div','meta',src+(d.expiry?' · '+d.expiry:'')));
+    var p=k==='m'?['p-man','No expiry']:n<0?['p-dead','Expired '+plural(-n)+' ago']:n<=30?['p-soon','Expires in '+plural(n)]:['p-ok','Expires in '+plural(n)];
+    info.appendChild(mk('span','pill '+p[0],p[1]));el.appendChild(info);
+    var row=mk('div','row');
+    if(d.link&&https){
+      row.appendChild(link('View',id?'https://drive.google.com/file/d/'+id+'/view':d.link));
+      if(id){if(tok&&!/google-apps/.test((d.drive&&d.drive.mime)||'')){var dd=mk('button','','Download');dd.type='button';dd.onclick=function(){driveDownload(d,id)};row.appendChild(dd)}else row.appendChild(link('Download','https://drive.google.com/uc?export=download&id='+id))}
+    }else if(d.file){
+      var v=mk('button','','View');v.type='button';v.onclick=function(){openView(d)};row.appendChild(v);
+      var l=mk('button','','Download');l.type='button';l.onclick=function(){download(d)};row.appendChild(l);
+      if(tok){var u=mk('button','','Upload to Drive');u.type='button';u.onclick=function(){moveToDrive(d,u)};row.appendChild(u)}
+    }
+    var e=mk('button','',k==='d'?'Renew':'Edit');e.type='button';e.onclick=function(){startEdit(d.id)};row.appendChild(e);
+    var x=mk('button','',pendingDelete===d.id?'Confirm?':'Delete');x.type='button';
+    x.onclick=function(){if(pendingDelete===d.id){docs=docs.filter(function(y){return y.id!==d.id});idbDel(d.id);pendingDelete=null;save()}else{pendingDelete=d.id}render()};
+    row.appendChild(x);el.appendChild(row);return el;
+  }
+
+  function render(){
+    var q=$('q').value.trim().toLowerCase();
+    var base=docs.filter(function(d){return !q||(d.name+' '+catOf(d)+' '+(d.file?d.file.name:'')).toLowerCase().indexOf(q)>-1});
+    var cats={};base.forEach(function(d){cats[catOf(d)]=(cats[catOf(d)]||0)+1});
+    if(cat!=='All'&&!cats[cat])cat='All';
+    var ch=$('chips');ch.innerHTML='';
+    ['All'].concat(Object.keys(cats).sort(function(a,b){return a==='Uncategorised'?1:b==='Uncategorised'?-1:a.localeCompare(b)})).forEach(function(c){
+      var b=mk('button','chip',c);b.type='button';b.setAttribute('aria-pressed',c===cat);
+      b.appendChild(mk('i','',c==='All'?base.length:cats[c]));b.onclick=function(){cat=c;render()};ch.appendChild(b);
+    });
+    var shown=base.filter(function(d){return cat==='All'||catOf(d)===cat});
+    var dl=$('cats');dl.innerHTML='';var seen={};docs.forEach(function(d){if(d.cat&&!seen[d.cat]){seen[d.cat]=1;var o=document.createElement('option');o.value=d.cat;dl.appendChild(o)}});
+    ['a','d','m'].forEach(function(k){
+      var items=shown.filter(function(d){return kind(d)===k}),box=$('l'+k);box.innerHTML='';$('c'+k).textContent=items.length;
+      var tb=document.querySelector('.tabs [data-k="'+k+'"]');tb.innerHTML='';tb.appendChild(mk('b','',items.length));tb.appendChild(mk('span','',NAMES[k]));
+      tb.setAttribute('aria-selected',k===tab);tb.onclick=function(){tab=k;render()};
+      document.querySelector('.col[data-k="'+k+'"]').classList.toggle('on',k===tab);
+      if(!items.length){box.appendChild(mk('div','empty',q||cat!=='All'?'No documents match.':k==='a'?'No active documents. Tap “Add document” to start.':k==='d'?'Nothing has expired.':'No manual documents yet. Add one without an expiry date.'));return}
+      var g={};items.sort(function(x,y){return k==='a'?(x.expiry<y.expiry?-1:1):k==='d'?(x.expiry<y.expiry?1:-1):x.name.localeCompare(y.name)}).forEach(function(d){(g[catOf(d)]=g[catOf(d)]||[]).push(d)});
+      Object.keys(g).sort(function(a,b){return a==='Uncategorised'?1:b==='Uncategorised'?-1:a.localeCompare(b)}).forEach(function(c){
+        var s=mk('div','grp'),h=mk('div','gh');h.appendChild(mk('span','',c));h.appendChild(mk('span','',g[c].length));s.appendChild(h);
+        g[c].forEach(function(d){s.appendChild(card(d,k))});box.appendChild(s);
+      });
+    });
+  }
+
+  function openForm(){$('formModal').classList.add('on');$('name').focus()}
+  function closeForm(){$('formModal').classList.remove('on');editId=null;$('f').reset();$('exp').disabled=false;$('ft').textContent='Add document';$('save').textContent='Add document'}
+  function startEdit(id){
+    var d=docs.filter(function(x){return x.id===id})[0];if(!d)return;
+    editId=id;$('name').value=d.name;$('cat').value=d.cat||'';$('link').value=d.link||'';
+    $('noexp').checked=!d.expiry;$('exp').value=d.expiry||'';$('exp').disabled=!d.expiry;
+    var t=d.expiry&&daysLeft(d.expiry)<0?'Renew document':'Edit document';$('ft').textContent=t;$('save').textContent='Save changes';openForm();
+  }
+  $('addBtn').onclick=function(){closeForm();openForm()};
+  $('cancel').onclick=closeForm;
+  $('formModal').onclick=function(e){if(e.target===this)closeForm()};
+  $('viewModal').onclick=function(e){if(e.target===this)closeView()};
+  $('vclose').onclick=closeView;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeView();closeForm()}});
+  $('noexp').onchange=function(){$('exp').disabled=this.checked;if(this.checked)$('exp').value=''};
+  $('q').oninput=render;
+  $('go').onclick=function(){render();$('q').blur()};
+  $('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();render();$('q').blur()}};
+
+  $('f').onsubmit=function(ev){
+    ev.preventDefault();
+    var noexp=$('noexp').checked,exp=$('exp').value;
+    if(!noexp&&!exp){$('exp').focus();return}
+    var rec={name:$('name').value.trim(),cat:$('cat').value.trim(),link:$('link').value.trim(),expiry:noexp?null:exp};
+    if(picked&&picked.url===rec.link)rec.drive={id:picked.id,mime:picked.mimeType,name:picked.name};
+    var fl=$('file').files[0],id=editId;
+    if(editId){docs=docs.map(function(d){return d.id===editId?Object.assign({},d,rec):d})}
+    else{rec.id=Date.now();id=rec.id;docs.push(rec)}
+    var done=function(){save();closeForm();render()};
+    if(fl&&tok&&$('upDrive').checked){
+      msg('Uploading to Google Drive…');
+      upload(fl).then(function(r){docs=docs.map(function(x){return x.id===id?Object.assign({},x,{link:r.webViewLink,drive:{id:r.id,mime:r.mimeType,name:r.name},file:null}):x});msg('Uploaded to Drive.');done()},function(){msg('Drive upload failed. The document was saved without the file.');done()});
+    }else if(fl){
+      idbPut(id,fl).then(function(){
+        docs=docs.map(function(d){return d.id===id?Object.assign({},d,{file:{name:fl.name,type:fl.type,size:fl.size}}):d});msg('');done();
+      },function(){msg('Could not store the file in this browser. The document was saved without it.');done()});
+    }else{msg('');done()}
+  };
+
+
+  /* ---------- Google Drive ---------- */
+  var CFG={};try{CFG=JSON.parse(localStorage.getItem('doc-tracker-cfg'))||{}}catch(e){}
+  var tok=null,tokExp=0,tc=null,pend=null,picked=null;
+  function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=function(){rej(new Error('load'))};document.head.appendChild(s)})}
+  function setAuth(){
+    var on=!!tok&&Date.now()<tokExp;
+    $('drvBtn').textContent=on?'Drive connected':'Connect Drive';
+    $('pickRow').hidden=!(on&&CFG.apiKey);$('upRow').hidden=!on;
+    render();
+  }
+  function initAuth(){
+    if(!CFG.clientId)return;
+    loadScript('https://accounts.google.com/gsi/client').then(function(){
+      tc=google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:'https://www.googleapis.com/auth/drive.file',callback:function(r){
+        if(r.error){if(pend)pend.rej(r);pend=null;msg('Google sign-in failed: '+r.error);return}
+        tok=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;if(pend)pend.res(tok);pend=null;msg('');setAuth();
+      }});
+    }).catch(function(){msg('Could not load Google sign-in. Check your connection or ad blocker.')});
+  }
+  function token(){
+    if(tok&&Date.now()<tokExp)return Promise.resolve(tok);
+    if(!tc){if(CFG.clientId)msg('Google sign-in is still loading. Try again in a moment.');else{msg('Add your Google Client ID in Setup first.');openSet()}return Promise.reject(new Error('noauth'))}
+    return new Promise(function(res,rej){pend={res:res,rej:rej};tc.requestAccessToken({prompt:tok?'':'consent'})});
+  }
+  function upload(file){
+    return token().then(function(t){
+      var fd=new FormData();
+      fd.append('metadata',new Blob([JSON.stringify({name:file.name,mimeType:file.type||'application/octet-stream'})],{type:'application/json'}));
+      fd.append('file',file);
+      return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink',{method:'POST',headers:{Authorization:'Bearer '+t},body:fd});
+    }).then(function(r){if(!r.ok)throw new Error('upload '+r.status);return r.json()});
+  }
+  function saveBlob(b,name){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+  function driveDownload(d,id){
+    msg('Downloading from Drive…');
+    token().then(function(t){return fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:{Authorization:'Bearer '+t}})})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()})
+      .then(function(b){saveBlob(b,(d.drive&&d.drive.name)||d.name);msg('')})
+      .catch(function(){msg('Could not download from Drive. This app can only read files that were uploaded or picked through it.')});
+  }
+  function moveToDrive(d,btn){
+    btn.disabled=true;btn.textContent='Uploading…';
+    idbGet(d.id).then(function(b){if(!b)throw new Error('missing');return upload(new File([b],d.file.name,{type:d.file.type}))})
+      .then(function(r){docs=docs.map(function(x){return x.id===d.id?Object.assign({},x,{link:r.webViewLink,drive:{id:r.id,mime:r.mimeType,name:r.name},file:null}):x});idbDel(d.id);save();msg('Uploaded to Drive.');render()})
+      .catch(function(){msg('Upload failed. The file is still saved on this device.');render()});
+  }
+  function pick(){
+    token().then(function(t){
+      return loadScript('https://apis.google.com/js/api.js').then(function(){return new Promise(function(res){gapi.load('picker',res)})}).then(function(){
+        new google.picker.PickerBuilder().addView(new google.picker.DocsView()).setOAuthToken(t).setDeveloperKey(CFG.apiKey).setCallback(function(r){
+          if(r.action==='picked'){var f=r.docs[0];picked=f;$('link').value=f.url;if(!$('name').value)$('name').value=f.name}
+        }).build().setVisible(true);
+      });
+    }).catch(function(){msg('Could not open the Drive picker.')});
+  }
+  function openSet(){$('cid').value=CFG.clientId||'';$('akey').value=CFG.apiKey||'';$('setModal').classList.add('on')}
+  function closeSet(){$('setModal').classList.remove('on')}
+  $('setBtn').onclick=openSet;$('scancel').onclick=closeSet;
+  $('setModal').onclick=function(e){if(e.target===this)closeSet()};
+  $('sf').onsubmit=function(e){
+    e.preventDefault();CFG={clientId:$('cid').value.trim(),apiKey:$('akey').value.trim()};
+    try{localStorage.setItem('doc-tracker-cfg',JSON.stringify(CFG))}catch(x){}
+    tok=null;tc=null;closeSet();initAuth();setAuth();
+  };
+  $('drvBtn').onclick=function(){
+    if(tok){try{google.accounts.oauth2.revoke(tok,function(){})}catch(e){}tok=null;setAuth();msg('Disconnected from Drive.')}
+    else token().catch(function(){});
+  };
+  $('pickBtn').onclick=pick;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSet()});
+  $('fab').onclick=function(){$('addBtn').click()};
+  load();render();initAuth();setAuth();
+})();
+</script>
+</body>
+</html>
