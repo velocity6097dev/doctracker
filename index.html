@@ -3,189 +3,293 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Document Tracker (Drive)</title>
+<meta name="theme-color" content="#1f7a5c">
+<title>Bahar Service Station · Documents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f1f4f1;--surface:#fff;--ink:#1a2826;--muted:#697673;--line:#e0e6e2;--brand:#1f7a5c;--on-brand:#fff;--a:#1f7a5c;--a-bg:#e1f2ea;--s:#b86e00;--s-bg:#fdefd6;--d:#b3392f;--d-bg:#f9e2df;--m:#46567a;--m-bg:#e5e9f4;--shadow:0 1px 2px rgba(20,40,35,.06),0 6px 18px rgba(20,40,35,.06);
+:root{--bg:#f2f5f2;--surface:#fff;--ink:#17262a;--muted:#667572;--line:#e0e6e2;--brand:#1b7a5a;--on-brand:#fff;--a:#1b7a5a;--a-bg:#dff2e9;--s:#b25f00;--s-bg:#fdeed2;--d:#b3362c;--d-bg:#f9e1de;--m:#44557c;--m-bg:#e4e8f4;
+--h-firm:#3b5b8c;--h-jesminara:#8a4b7a;--h-sabana:#a8610f;--h-joint:#0d7a84;--shadow:0 1px 2px rgba(20,40,35,.06),0 6px 16px rgba(20,40,35,.06);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111716;--surface:#1b2322;--ink:#e8eeec;--muted:#93a09d;--line:#2c3735;--brand:#5fd0a5;--on-brand:#0b1a14;--a:#5fd0a5;--a-bg:#1a3a2f;--s:#f0b45a;--s-bg:#3b2e14;--d:#f08a80;--d-bg:#401f1c;--m:#9fb0e0;--m-bg:#252c43;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#111716;--surface:#1b2322;--ink:#e8eeec;--muted:#93a09d;--line:#2c3735;--brand:#5fd0a5;--on-brand:#0b1a14;--a:#5fd0a5;--a-bg:#1a3a2f;--s:#f0b45a;--s-bg:#3b2e14;--d:#f08a80;--d-bg:#401f1c;--m:#9fb0e0;--m-bg:#252c43;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1514;--surface:#192120;--ink:#e8eeec;--muted:#93a09d;--line:#2a3533;--brand:#5fd0a5;--on-brand:#0a1a14;--a:#5fd0a5;--a-bg:#19382d;--s:#f0b45a;--s-bg:#3b2e14;--d:#f08a80;--d-bg:#401f1c;--m:#9fb0e0;--m-bg:#252c43;--h-firm:#8fb0e6;--h-jesminara:#e0a0d0;--h-sabana:#f0b870;--h-joint:#6fd3dc;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
+html,body{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-h1,h2,h3{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;margin:0}
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:14px 0 10px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-h1{font-size:26px;letter-spacing:-.02em}
-button,.btn{font:inherit;font-size:14px;font-weight:500;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+h1,h2{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;margin:0}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+button,.btn{font:inherit;font-size:14px;font-weight:500;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s}
+button:active,.btn:active{transform:scale(.97)}
 button.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:600}
 :is(button,.btn,input,select,a):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.search{display:flex;gap:8px}
-.search .field{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-width:0}
-.search input{flex:1;border:0;background:transparent;font:inherit;color:var(--ink);min-height:42px;min-width:0;outline:0}
-.search .field:focus-within{border-color:var(--brand)}
-.search svg{width:18px;height:18px;flex:none;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
-.search .go .gi{display:none;stroke:currentColor}.search .go{min-height:44px;padding:0 16px;background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:600;border-radius:12px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+button:disabled{opacity:.5}
+
+/* header */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:12px 0 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.brand{min-width:0}
+.brand h1{font-size:19px;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{margin:1px 0 0;color:var(--muted);font-size:12.5px}
+.hbtns{display:flex;gap:8px;align-items:center;flex:none}
+.hbtns button{min-height:40px;padding:0 12px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+#drvBtn.on .dot{background:var(--a)}
+.ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;flex:none}
+#setBtn .t{display:none}
+#addBtn{display:none}
+.search-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:8px}
+.field{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-width:0}
+.field:focus-within,select:focus{border-color:var(--brand)}
+.field input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);min-height:44px;min-width:0;outline:0}
+.field svg{stroke:var(--muted)}
+select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 10px;min-width:0;width:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border-radius:99px;min-height:34px;padding:0 14px;font-size:13px}
+.chip{flex:none;border-radius:99px;min-height:36px;padding:0 14px;font-size:13px}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.chip i{font-style:normal;opacity:.6;margin-left:6px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:12px}
-.tabs button{border:0;background:transparent;min-height:40px;padding:0 4px;font-size:13px;border-radius:9px;flex-direction:column;line-height:1.15}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
-.tabs b{font-weight:600}
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;padding-top:8px;padding-bottom:48px}
-.col{display:none}.col.on{display:block}
-.col>h2{font-size:17px;display:flex;align-items:center;gap:8px;padding:6px 2px 10px}
+.chip i{font-style:normal;opacity:.65;margin-left:6px}
+.chip.sug{border-color:var(--brand);color:var(--brand)}
+.chip.sug[aria-pressed="true"]{color:var(--bg)}
+
+/* board */
+.board{display:block;padding-top:6px;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.col{display:none;min-width:0}.col.on{display:block}
+.col>h2{font-size:16px;display:flex;align-items:center;gap:8px;padding:6px 2px 10px}
 .col>h2 i{font:600 12px Inter,sans-serif;border-radius:99px;padding:2px 9px;font-style:normal}
 .k-a>h2 i{background:var(--a-bg);color:var(--a)}.k-d>h2 i{background:var(--d-bg);color:var(--d)}.k-m>h2 i{background:var(--m-bg);color:var(--m)}
-.grp{margin-bottom:14px}
-.gh{font-size:13px;font-weight:600;color:var(--muted);margin:4px 2px 8px;display:flex;justify-content:space-between;font-family:Inter,sans-serif}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);display:grid;grid-template-columns:44px 1fr;gap:4px 12px}
-.tile{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 18px "Bricolage Grotesque",sans-serif}
+.alert{background:var(--s-bg);color:var(--s);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:500;margin-bottom:12px}
+.grp{margin-bottom:12px}
+.gh{font-size:12.5px;font-weight:600;color:var(--muted);margin:2px 2px 8px;display:flex;justify-content:space-between}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow);min-width:0}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.tile{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font:700 18px "Bricolage Grotesque",sans-serif}
 .c-a .tile{background:var(--a-bg);color:var(--a)}.c-d .tile{background:var(--d-bg);color:var(--d)}.c-m .tile{background:var(--m-bg);color:var(--m)}
 .info{min-width:0}
-.info b{display:block;font-weight:600;word-break:break-word}
-.meta{color:var(--muted);font-size:12.5px;margin-top:1px;word-break:break-word}
-.pill{display:inline-block;font-size:12px;font-weight:500;border-radius:99px;padding:2px 10px;margin-top:6px}
+.info b{display:block;font-weight:600;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--muted);font-size:12.5px;margin-top:3px}
+.hb{font-weight:600;font-size:12px;border-radius:6px;padding:1px 8px;background:color-mix(in srgb,currentColor 13%,transparent)}
+.h-firm{color:var(--h-firm)}.h-jesminara{color:var(--h-jesminara)}.h-sabana{color:var(--h-sabana)}.h-joint{color:var(--h-joint)}
+.sub1{color:var(--muted);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:12.5px;font-weight:500;border-radius:99px;padding:3px 10px;margin-top:8px}
 .p-ok{background:var(--a-bg);color:var(--a)}.p-soon{background:var(--s-bg);color:var(--s)}.p-dead{background:var(--d-bg);color:var(--d)}.p-man{background:var(--m-bg);color:var(--m)}
-.row{grid-column:1/-1;display:flex;gap:6px;margin-top:8px}
-.row>*{flex:1;font-size:13px;padding:0 8px}
-.empty{color:var(--muted);text-align:center;padding:26px 12px;border:1px dashed var(--line);border-radius:16px;font-size:14px}
-.note{color:var(--muted);font-size:13px;padding:0 16px 24px;max-width:1180px;margin:0 auto}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+.row{display:flex;gap:8px;margin-top:12px}
+.row>*{flex:1;min-width:0;font-size:14px;padding:0 8px}
+.row .more{flex:none;width:46px;font-size:20px;line-height:1;padding:0}
+.row.sub{margin-top:8px}
+.empty{color:var(--muted);text-align:center;padding:28px 14px;border:1px dashed var(--line);border-radius:18px;font-size:14px}
+.empty p{margin:0 0 12px}
+
+/* bottom nav + toast */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--surface);border-top:1px solid var(--line);display:flex;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;min-width:0;border:0;background:transparent;flex-direction:column;gap:0;min-height:54px;font-size:12px;color:var(--muted);border-radius:14px;padding:0}
+.nav button b{font-size:17px;font-weight:600;line-height:1.2}
+.nav button[aria-selected="true"]{color:var(--brand);background:var(--a-bg)}
+.nav .add{flex:none;width:72px;background:var(--brand);color:var(--on-brand);font-weight:600}
+.nav .add b{font-size:24px;line-height:1}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);padding:11px 14px;border-radius:12px;font-size:14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{display:block}
+
+/* sheets */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .modal.on{display:flex}
-.sheet{background:var(--surface);border-radius:18px;width:min(520px,100%);max-height:100%;overflow:auto;padding:18px}
-.sheet.wide{width:min(900px,100%);height:min(85vh,100%);display:flex;flex-direction:column;padding:0;overflow:hidden}
-.sheet h2{font-size:20px;margin-bottom:12px}
-form{display:grid;gap:12px}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
-form input:not([type=checkbox]){font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;min-width:0}
-form input:disabled{opacity:.45}
-.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:14px}
-.chk input{width:20px;height:20px}
-.acts{display:flex;gap:8px}.acts>*{flex:1;min-height:44px}
-.vtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sheet{background:var(--surface);border-radius:22px 22px 0 0;width:100%;max-height:94%;overflow:auto;padding:8px 16px 0;overscroll-behavior:contain}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 12px}
+.sheet h2{font-size:21px;margin-bottom:14px}
+.sheet.wide{height:100%;max-height:100%;border-radius:0;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.vtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:1px solid var(--line)}
+.vtop b{min-width:0;overflow-wrap:anywhere}
 .vbody{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:8px;min-height:0}
 .vbody img{max-width:100%;max-height:100%}.vbody iframe{width:100%;height:100%;border:0}
 .vbody pre{white-space:pre-wrap;align-self:flex-start;width:100%;margin:0;font-size:13px}
-#msg{min-height:1.4em;padding-bottom:0}
-@media (min-width:901px){.tabs{display:none}.col{display:block}}
-@media (max-width:900px){.board{padding-top:4px}}
-@media (max-width:600px){.modal{align-items:flex-end;padding:0}.sheet{border-radius:20px 20px 0 0;width:100%;max-height:92%;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}.sheet.wide{border-radius:0;height:100%;max-height:100%}h1{font-size:23px}.search .go span{display:none}.search .go .gi{display:block}.search .go{padding:0 14px}}
-[hidden]{display:none!important}
-.row{flex-wrap:wrap}.row>*{min-width:84px}
-.card{transition:box-shadow .15s}
-@media (hover:hover){.card:hover{box-shadow:0 2px 4px rgba(20,40,35,.08),0 10px 26px rgba(20,40,35,.12)}}
-button:active,.btn:active{transform:scale(.97)}
-@media (pointer:coarse){button,.btn{min-height:44px}.chip{min-height:40px}}
-.hbtns{display:flex;gap:8px;align-items:center}
-.fab{display:none}
-@media (min-width:601px) and (max-width:900px){.grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.grp .gh{grid-column:1/-1;margin-bottom:0}.grp .card{margin-bottom:0}}
-@media (min-width:901px) and (max-width:1100px){.board{gap:12px}.row>*{min-width:0;padding:0 6px}}
-@media (max-width:600px){.wrap{padding:0 12px}#addBtn{display:none}.fab{display:flex;align-items:center;justify-content:center;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;width:56px;height:56px;border-radius:50%;padding:0;font-size:28px;background:var(--brand);color:var(--on-brand);border-color:var(--brand);box-shadow:0 6px 20px rgba(0,0,0,.25)}.board{padding-bottom:96px}.hbtns .btxt{display:none}}
+form{display:grid;gap:16px}
+fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:8px}
+legend,label{font-size:13px;font-weight:500;color:var(--muted);padding:0}
+legend small{font-weight:400;color:var(--brand);margin-left:6px}
+label{display:flex;flex-direction:column;gap:6px}
+form input:not([type=checkbox]){font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;min-width:0;width:100%}
+form input:focus{border-color:var(--brand)}
+form input:disabled{opacity:.45}
+.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:14px;font-weight:400}
+.chk input{width:22px;height:22px;flex:none}
+.wc{flex-wrap:wrap;overflow:visible;padding:2px 0 0}
+.wc .chip{min-height:38px}
+.acts{display:flex;gap:8px}.acts>*{flex:1;min-height:48px}
+.stick{position:sticky;bottom:0;background:var(--surface);padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin-top:2px}
+.help{color:var(--muted);font-size:13px;margin:0}
+
+/* tablet */
+@media (min-width:601px) and (max-width:900px){
+  .grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .grp .gh{grid-column:1/-1;margin-bottom:0}.grp .card{margin-bottom:0}
+}
+@media (min-width:601px){
+  .modal{align-items:center;padding:20px}
+  .sheet{width:min(540px,100%);max-height:92%;border-radius:20px;padding:14px 20px 0}
+  .grab{display:none}
+  .sheet.wide{width:min(960px,100%);height:min(88vh,100%);border-radius:20px}
+  .vtop{padding-top:10px}
+  .toast{left:50%;right:auto;transform:translateX(-50%);width:min(440px,90vw)}
+  #setBtn .t{display:inline}
+}
+/* desktop */
+@media (min-width:901px){
+  .wrap{padding:0 24px}
+  .brand h1{font-size:24px}
+  .nav{display:none}
+  #addBtn{display:inline-flex}
+  .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start;padding-bottom:48px}
+  .col{display:block}
+  .search-row{grid-template-columns:minmax(0,1fr) 260px}
+  .toast{bottom:24px}
+  @media (hover:hover){.card:hover{box-shadow:0 2px 4px rgba(20,40,35,.08),0 10px 26px rgba(20,40,35,.12)}}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.locked .search-row,.locked #holders,.locked .nav,.locked .board{display:none!important}
 </style>
 </head>
 <body>
-<div class="bar"><div class="wrap">
-  <div class="top"><h1>Documents</h1><div class="hbtns"><button id="drvBtn" type="button">Connect Drive</button><button id="setBtn" type="button" aria-label="Drive setup">Setup</button><button class="primary" id="addBtn" type="button">+ Add document</button></div></div>
-  <div class="search" role="search">
-    <div class="field">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search by name, category or file" aria-label="Search documents" autocomplete="off">
+<header class="bar"><div class="wrap">
+  <div class="top">
+    <div class="brand"><h1>Bahar Service Station</h1><p>Documents</p></div>
+    <div class="hbtns">
+      <button id="drvBtn" type="button"><i class="dot"></i><span id="drvTxt">Connect</span></button>
+      <button id="setBtn" type="button" aria-label="Setup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="t">Setup</span></button>
+      <button class="primary" id="addBtn" type="button">+ Add document</button>
     </div>
-    <button class="go" id="go" type="button" aria-label="Search"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>
   </div>
-  <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
-  <div class="tabs" id="tabs" role="tablist">
-    <button role="tab" data-k="a" type="button"></button>
-    <button role="tab" data-k="d" type="button"></button>
-    <button role="tab" data-k="m" type="button"></button>
+  <div class="search-row" role="search">
+    <div class="field"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search documents" aria-label="Search documents" autocomplete="off"></div>
+    <select id="catSel" aria-label="Filter by category"></select>
   </div>
-</div></div>
+  <div class="chips" id="holders" role="group" aria-label="Filter by person"></div>
+</div></header>
 
-<div class="wrap" id="gate" hidden><div class="empty"><p>Sign in with your Google account to see the documents.</p><button class="primary" id="gateBtn" type="button">Sign in with Google</button></div></div>
+<div class="wrap" id="gate" hidden><div class="empty" style="margin-top:20px"><p>Sign in with Google to see the documents.</p><button class="primary" id="gateBtn" type="button">Sign in with Google</button></div></div>
 
 <main class="wrap board" id="board">
   <section class="col k-a" data-k="a"><h2>Active <i id="ca">0</i></h2><div id="la"></div></section>
-  <section class="col k-d" data-k="d"><h2>Not active <i id="cd">0</i></h2><div id="ld"></div></section>
-  <section class="col k-m" data-k="m"><h2>Manual documents <i id="cm">0</i></h2><div id="lm"></div></section>
+  <section class="col k-d" data-k="d"><h2>Expired <i id="cd">0</i></h2><div id="ld"></div></section>
+  <section class="col k-m" data-k="m"><h2>Manual (no expiry) <i id="cm">0</i></h2><div id="lm"></div></section>
 </main>
-<p class="note" id="msg" role="status"></p>
-<p class="note">Connect Drive to upload attached files and pick existing ones. Without a connection, attached files stay in this browser only and are not on Drive.</p>
 
-<div class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="st">
-  <div class="sheet">
-    <h2 id="st">Google Drive setup</h2>
-    <form id="sf">
-      <label>OAuth Client ID (Web application)<input id="cid" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off"></label>
-      <label>API key (only needed for “Pick a file from Drive”)<input id="akey" placeholder="AIza…" autocomplete="off"></label>
-      <label>Project number (App ID, for the picker)<input id="appid" placeholder="123456789012" autocomplete="off"></label>
-      <p class="meta">In Google Cloud Console: enable the Google Drive API and Google Picker API, create an OAuth client of type Web application, and add the address where you open this file (for example http://localhost:8000) as an Authorized JavaScript origin. Sign-in will not work if you open the file by double-clicking it.</p>
-      <div class="acts"><button type="button" id="scancel">Cancel</button><button class="primary" type="submit">Save</button></div>
-    </form>
-  </div>
-</div>
+<div class="toast" id="msg" role="status"></div>
 
-<button class="fab" id="fab" type="button" aria-label="Add document">+</button>
+<nav class="nav" id="nav" aria-label="Document status">
+  <button type="button" data-k="a" role="tab"><b id="na">0</b><span>Active</span></button>
+  <button type="button" data-k="d" role="tab"><b id="nd">0</b><span>Expired</span></button>
+  <button type="button" data-k="m" role="tab"><b id="nm">0</b><span>Manual</span></button>
+  <button type="button" class="add" id="navAdd" aria-label="Add document"><b>+</b><span>Add</span></button>
+</nav>
 
 <div class="modal" id="formModal" role="dialog" aria-modal="true" aria-labelledby="ft">
   <div class="sheet">
+    <div class="grab"></div>
     <h2 id="ft">Add document</h2>
     <form id="f">
-      <label>Document name<input id="name" required placeholder="e.g. Trade licence 2026"></label>
-      <label>Category<input id="cat" list="cats" placeholder="e.g. Licence, Insurance, Identity"></label>
-      <datalist id="cats"></datalist>
-      <label>Google Drive link<input id="link" type="url" placeholder="https://drive.google.com/…"></label>
-      <div class="acts" id="pickRow" hidden><button type="button" id="pickBtn">Pick a file from Drive</button></div>
-      <label class="chk"><input id="noexp" type="checkbox"> Manual document (no expiry date)</label>
-      <label>Expiry date<input id="exp" type="date"></label>
-      <label>Or attach a file from your device<input id="file" type="file"></label>
-      <label class="chk" id="upRow" hidden><input id="upDrive" type="checkbox" checked> Upload the attached file to Google Drive</label>
-      <div class="acts"><button type="button" id="cancel">Cancel</button><button class="primary" id="save" type="submit">Add document</button></div>
+      <label>Document name<input id="name" required placeholder="e.g. Vehicle insurance 2026" autocomplete="off"></label>
+      <fieldset><legend>Whose document is it?</legend><div class="chips wc" id="hpick"></div></fieldset>
+      <fieldset><legend>Category<small id="chint"></small></legend><input id="cat" placeholder="Type or tap a category" autocomplete="off"><div class="chips wc" id="cchips"></div></fieldset>
+      <fieldset><legend>Expiry</legend>
+        <label class="chk"><input id="noexp" type="checkbox"> No expiry (manual document)</label>
+        <input id="exp" type="date" aria-label="Expiry date">
+        <div class="chips wc" id="qexp"></div>
+      </fieldset>
+      <fieldset><legend>File</legend>
+        <input id="link" type="url" placeholder="Paste a Google Drive link" aria-label="Google Drive link">
+        <div class="acts" id="pickRow" hidden><button type="button" id="pickBtn">Pick a file from Drive</button></div>
+        <input id="file" type="file" aria-label="Attach a file">
+        <label class="chk" id="upRow" hidden><input id="upDrive" type="checkbox" checked> Upload to Drive, filed by person and category</label>
+      </fieldset>
+      <div class="acts stick"><button type="button" id="cancel">Cancel</button><button class="primary" id="save" type="submit">Add document</button></div>
     </form>
   </div>
 </div>
 
 <div class="modal" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="vtitle">
-  <div class="sheet wide">
-    <div class="vtop"><b id="vtitle"></b><button type="button" id="vclose">Close</button></div>
-    <div class="vbody" id="vbody"></div>
+  <div class="sheet wide"><div class="vtop"><b id="vtitle"></b><button type="button" id="vclose">Close</button></div><div class="vbody" id="vbody"></div></div>
+</div>
+
+<div class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="st">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 id="st">Google Drive setup</h2>
+    <form id="sf">
+      <label>OAuth Client ID<input id="cid" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off"></label>
+      <label>API key (for the Drive picker)<input id="akey" placeholder="AIza…" autocomplete="off"></label>
+      <label>Project number (App ID)<input id="appid" placeholder="123456789012" autocomplete="off"></label>
+      <p class="help">You can also paste these once into the DEFAULTS line near the top of the script, then redeploy.</p>
+      <div class="acts stick"><button type="button" id="scancel">Cancel</button><button class="primary" type="submit">Save</button></div>
+    </form>
   </div>
 </div>
 
 <script>
 (function(){
-  var KEY='doc-tracker-v1',docs=[],editId=null,pendingDelete=null,tab='a',cat='All',cur=null,dbp=null;
-  var $=function(id){return document.getElementById(id)};
-  var NAMES={a:'Active',d:'Not active',m:'Manual'};
+  /* ---------- settings: paste your Google values ONCE here, then redeploy ---------- */
+  var DEFAULTS={clientId:'440823822308-gasu0kbgb0ale7934isqfoiarvimpk7t.apps.googleusercontent.com',apiKey:'AIzaSyCagB4tL-k62EOcSSrUFceJBi0hhmF6Yeg',appId:'440823822308'};
+  var OWNER='baharservicestation@gmail.com',VIEWER='6097sk@gmail.com',ROOT='Document Tracker',DATA='doc-tracker-data.json';
+  var HOLDERS={
+    firm:{label:'Bahar Service Station',short:'Firm',folder:'Bahar Service Station (Firm)'},
+    jesminara:{label:'Jesminara Bibi',short:'Jesminara',folder:'Jesminara Bibi'},
+    sabana:{label:'Sabana Khatun',short:'Sabana',folder:'Sabana Khatun'},
+    joint:{label:'Joint (both partners)',short:'Joint',folder:'Joint (Jesminara Bibi & Sabana Khatun)'}
+  };
+  var HKEYS=['firm','jesminara','sabana','joint'];
+  var DEFAULT_CATS=['Identity','Licence','Insurance','Tax & GST','Bank','Vehicle','Property','Agreement','Utility bills','Legal','Other'];
+  var RULES=[
+    ['Identity',/aadhaa?r|\bpan\b|voter|epic\b|passport|driving|\bdl\b|ration|identity|id card/],
+    ['Insurance',/insur|policy|mediclaim|\blic\b/],
+    ['Vehicle',/vehicle|\brc\b|\bpuc\b|fitness|truck|\bcar\b|bike|tanker|road tax/],
+    ['Licence',/licen[cs]e|peso|fssai|trade|\bnoc\b|fire|pollution|weights|explosive|permit|registration cert/],
+    ['Tax & GST',/\bgst|\btax|\bitr\b|\btds\b|return|challan|\bvat\b/],
+    ['Bank',/bank|passbook|cheque|statement|loan|\bfd\b|account/],
+    ['Property',/deed|\bland\b|khatian|khajna|mutation|\bdag\b|\bplot\b|property|patta|registry|lease/],
+    ['Agreement',/agreement|contract|\bmou\b|dealer|partnership/],
+    ['Utility bills',/electric|\bbill|water|wbsedcl|telephone|internet/],
+    ['Legal',/court|\bcase\b|affidavit|notice|legal|\bwill\b/]
+  ];
 
-  function load(){
-    try{var r=localStorage.getItem(KEY);if(r){docs=JSON.parse(r);return}}catch(e){}
-    var t=new Date(),d=function(n){var x=new Date(t.getTime()+n*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-    docs=[
-      {id:1,name:'Trade licence',cat:'Licence',link:'',expiry:d(210)},
-      {id:2,name:'Vehicle insurance',cat:'Insurance',link:'',expiry:d(12)},
-      {id:3,name:'Health insurance',cat:'Insurance',link:'',expiry:d(160)},
-      {id:4,name:'Rent agreement',cat:'Contract',link:'',expiry:d(-20)},
-      {id:5,name:'Company PAN card',cat:'Identity',link:'',expiry:null},
-      {id:6,name:'Brand guidelines',cat:'Reference',link:'',expiry:null}
-    ];
-  }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(docs))}catch(e){}saveRemote()}
-  function msg(t){$('msg').textContent=t||''}
+  var KEY='doc-tracker-v1',docs=[],editId=null,pendingDelete=null,openMenu=null,tab='a',cat='All',hold='all';
+  var cur=null,dbp=null,toastT=null,catTouched=false,formHolder='firm',fileHint='';
+  var $=function(id){return document.getElementById(id)};
+  var saved={};try{saved=JSON.parse(localStorage.getItem('doc-tracker-cfg'))||{}}catch(e){}
+  var CFG={clientId:saved.clientId||DEFAULTS.clientId,apiKey:saved.apiKey||DEFAULTS.apiKey,appId:saved.appId||DEFAULTS.appId};
+  var tok=null,tokExp=0,tc=null,pend=null,picked=null,role=null,folderId=null,dataId=null,lastEmail='',fcache={};
+  try{lastEmail=localStorage.getItem('doc-tracker-last')||''}catch(e){}
+
+  /* ---------- helpers ---------- */
+  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function msg(t){var m=$('msg');clearTimeout(toastT);m.textContent=t||'';m.classList.toggle('show',!!t);if(t)toastT=setTimeout(function(){m.classList.remove('show')},7000)}
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function daysLeft(s){var p=s.split('-'),e=new Date(+p[0],+p[1]-1,+p[2]),n=new Date();n=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((e-n)/864e5)}
+  function fmt(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
   function plural(n){return n+(n===1?' day':' days')}
   function kind(d){return !d.expiry?'m':daysLeft(d.expiry)<0?'d':'a'}
   function catOf(d){return d.cat||'Uncategorised'}
+  function holderOf(d){return HOLDERS[d.holder]?d.holder:'firm'}
   function size(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
   function driveId(u){var m=/\/d\/([\w-]{10,})/.exec(u||'')||/[?&]id=([\w-]{10,})/.exec(u||'');return m?m[1]:null}
+  function qs(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+  function suggest(text){var t=(text||'').toLowerCase();for(var i=0;i<RULES.length;i++)if(RULES[i][1].test(t))return RULES[i][0];return ''}
+  function byName(a,b){return a==='Uncategorised'?1:b==='Uncategorised'?-1:a.localeCompare(b)}
 
+  function load(){
+    try{var r=localStorage.getItem(KEY);if(r){docs=JSON.parse(r);return}}catch(e){}
+    var t=new Date(),d=function(n){return iso(new Date(t.getTime()+n*864e5))};
+    docs=[
+      {id:1,name:'Trade licence',holder:'firm',cat:'Licence',link:'',expiry:d(210)},
+      {id:2,name:'Vehicle insurance',holder:'firm',cat:'Insurance',link:'',expiry:d(12)},
+      {id:3,name:'Health insurance',holder:'jesminara',cat:'Insurance',link:'',expiry:d(160)},
+      {id:4,name:'Shop rent agreement',holder:'joint',cat:'Agreement',link:'',expiry:d(-20)},
+      {id:5,name:'Aadhaar card',holder:'sabana',cat:'Identity',link:'',expiry:null},
+      {id:6,name:'Land deed',holder:'joint',cat:'Property',link:'',expiry:null}
+    ];
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(docs))}catch(e){}saveRemote()}
+
+  /* ---------- local file store (used when Drive is not connected) ---------- */
   function idb(){
     if(!dbp)dbp=new Promise(function(res,rej){try{var r=indexedDB.open('doc-tracker-files',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}});
     return dbp;
@@ -193,141 +297,165 @@ button:active,.btn:active{transform:scale(.97)}
   function idbPut(id,b){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('f','readwrite');t.objectStore('f').put(b,id);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
   function idbGet(id){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction('f').objectStore('f').get(id);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
   function idbDel(id){idb().then(function(db){db.transaction('f','readwrite').objectStore('f').delete(id)}).catch(function(){})}
+  function saveBlob(b,name){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 
   function closeView(){$('viewModal').classList.remove('on');$('vbody').innerHTML='';if(cur){URL.revokeObjectURL(cur);cur=null}}
   function openView(d){
-    msg('');
     idbGet(d.id).then(function(b){
-      if(!b){msg('This file is not stored in this browser. Attach it again to view it.');return}
+      if(!b){msg('This file is not stored in this browser.');return}
       $('vtitle').textContent=d.file.name;var body=$('vbody'),el;body.innerHTML='';
       cur=URL.createObjectURL(b);var t=d.file.type||'';
-      if(t.indexOf('image/')===0){el=document.createElement('img');el.src=cur;el.alt=d.file.name}
-      else if(t==='application/pdf'){el=document.createElement('iframe');el.src=cur;el.title=d.file.name}
-      else if(t.indexOf('text/')===0){el=document.createElement('pre');b.text().then(function(x){el.textContent=x})}
-      else{el=document.createElement('p');el.className='empty';el.textContent='No preview for this file type. Use Download to open it.'}
+      if(t.indexOf('image/')===0){el=mk('img');el.src=cur;el.alt=d.file.name}
+      else if(t==='application/pdf'){el=mk('iframe');el.src=cur;el.title=d.file.name}
+      else if(t.indexOf('text/')===0){el=mk('pre');b.text().then(function(x){el.textContent=x})}
+      else{el=mk('p','empty','No preview for this file type. Use Download to open it.')}
       body.appendChild(el);$('viewModal').classList.add('on');
     }).catch(function(){msg('Could not open the stored file.')});
   }
-  function download(d){
-    msg('');
-    if(!window.claude||!window.claude.use){idbGet(d.id).then(function(b){if(b)saveBlob(b,d.file.name)});return}
-    window.claude.use('downloads').then(function(dl){
-      if(!dl){idbGet(d.id).then(function(b){if(b)saveBlob(b,d.file.name)});return}
-      return idbGet(d.id).then(function(b){
-        if(!b){msg('This file is not stored in this browser. Attach it again to download it.');return}
-        return dl.save({filename:d.file.name,data:b});
-      });
-    }).catch(function(e){if(e&&e.code!=='declined')msg('Could not save the file'+(e&&e.code==='rejected_extension'?': this file type cannot be downloaded from here.':'.'))});
-  }
+  function downloadLocal(d){idbGet(d.id).then(function(b){if(b)saveBlob(b,d.file.name);else msg('This file is not stored in this browser.')}).catch(function(){msg('Could not read the stored file.')})}
 
-  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-  function link(label,href){var a=mk('a','btn',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
+  /* ---------- cards ---------- */
+  function lnk(label,href){var a=mk('a','btn',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
+  function btn(label,fn,cls){var b=mk('button',cls||'',label);b.type='button';b.onclick=fn;return b}
 
   function card(d,k){
-    var el=mk('div','card c-'+k),n=d.expiry?daysLeft(d.expiry):0,id=driveId(d.link),https=/^https:\/\//.test(d.link||'');
-    el.appendChild(mk('div','tile',(d.name.trim()[0]||'?').toUpperCase()));
+    var el=mk('div','card c-'+k),n=d.expiry?daysLeft(d.expiry):0,id=driveId(d.link),https=/^https:\/\//.test(d.link||''),hk=holderOf(d),owner=role!=='viewer';
+    var head=mk('div','ch');head.appendChild(mk('div','tile',(d.name.trim()[0]||'?').toUpperCase()));
     var info=mk('div','info');info.appendChild(mk('b','',d.name));
-    var src=d.link&&https?'On Google Drive':d.file?'Not on Drive yet · '+d.file.name+' ('+size(d.file.size)+')':'No file attached';
-    info.appendChild(mk('div','meta',src+(d.expiry?' · '+d.expiry:'')));
+    var meta=mk('div','meta');meta.appendChild(mk('span','hb h-'+hk,HOLDERS[hk].short));meta.appendChild(mk('span','',catOf(d)));info.appendChild(meta);
+    var src=d.link&&https?'On Google Drive':d.file?'On this device only: '+d.file.name+' ('+size(d.file.size)+')':'No file attached';
+    info.appendChild(mk('div','sub1',src+(d.expiry?' · valid till '+fmt(d.expiry):'')));
     var p=k==='m'?['p-man','No expiry']:n<0?['p-dead','Expired '+plural(-n)+' ago']:n<=30?['p-soon','Expires in '+plural(n)]:['p-ok','Expires in '+plural(n)];
-    info.appendChild(mk('span','pill '+p[0],p[1]));el.appendChild(info);
+    info.appendChild(mk('span','pill '+p[0],p[1]));head.appendChild(info);el.appendChild(head);
     var row=mk('div','row');
     if(d.link&&https){
-      row.appendChild(link('View',id?'https://drive.google.com/file/d/'+id+'/view':d.link));
-      if(id){if(tok&&!/google-apps/.test((d.drive&&d.drive.mime)||'')){var dd=mk('button','','Download');dd.type='button';dd.onclick=function(){driveDownload(d,id)};row.appendChild(dd)}else row.appendChild(link('Download','https://drive.google.com/uc?export=download&id='+id))}
+      row.appendChild(lnk('View',id?'https://drive.google.com/file/d/'+id+'/view':d.link));
+      if(id){
+        if(tok&&!/google-apps/.test((d.drive&&d.drive.mime)||''))row.appendChild(btn('Download',function(){driveDownload(d,id)}));
+        else row.appendChild(lnk('Download','https://drive.google.com/uc?export=download&id='+id));
+      }
     }else if(d.file){
-      var v=mk('button','','View');v.type='button';v.onclick=function(){openView(d)};row.appendChild(v);
-      var l=mk('button','','Download');l.type='button';l.onclick=function(){download(d)};row.appendChild(l);
-      if(tok&&role==='owner'){var u=mk('button','','Upload to Drive');u.type='button';u.onclick=function(){moveToDrive(d,u)};row.appendChild(u)}
+      row.appendChild(btn('View',function(){openView(d)}));row.appendChild(btn('Download',function(){downloadLocal(d)}));
+    }else if(owner){row.appendChild(btn('Add file',function(){startEdit(d.id)}))}
+    if(owner){var mb=btn('⋯',function(){openMenu=openMenu===d.id?null:d.id;render()},'more');mb.setAttribute('aria-label','More options');mb.setAttribute('aria-expanded',openMenu===d.id);row.appendChild(mb)}
+    if(row.children.length)el.appendChild(row);
+    if(owner&&openMenu===d.id){
+      var sub=mk('div','row sub');
+      sub.appendChild(btn(k==='d'?'Renew':'Edit',function(){startEdit(d.id)}));
+      if(d.file&&tok&&role==='owner'){var u=btn('Upload to Drive',function(){moveToDrive(d,u)});sub.appendChild(u)}
+      sub.appendChild(btn(pendingDelete===d.id?'Tap to confirm':'Delete',function(){
+        if(pendingDelete===d.id){docs=docs.filter(function(y){return y.id!==d.id});idbDel(d.id);pendingDelete=null;openMenu=null;save()}else{pendingDelete=d.id}
+        render();
+      }));
+      el.appendChild(sub);
     }
-    if(role==='viewer'){el.appendChild(row);return el}
-    var e=mk('button','',k==='d'?'Renew':'Edit');e.type='button';e.onclick=function(){startEdit(d.id)};row.appendChild(e);
-    var x=mk('button','',pendingDelete===d.id?'Confirm?':'Delete');x.type='button';
-    x.onclick=function(){if(pendingDelete===d.id){docs=docs.filter(function(y){return y.id!==d.id});idbDel(d.id);pendingDelete=null;save()}else{pendingDelete=d.id}render()};
-    row.appendChild(x);el.appendChild(row);return el;
+    return el;
   }
 
   function render(){
     var q=$('q').value.trim().toLowerCase();
-    var base=docs.filter(function(d){return !q||(d.name+' '+catOf(d)+' '+(d.file?d.file.name:'')).toLowerCase().indexOf(q)>-1});
-    var cats={};base.forEach(function(d){cats[catOf(d)]=(cats[catOf(d)]||0)+1});
-    if(cat!=='All'&&!cats[cat])cat='All';
-    var ch=$('chips');ch.innerHTML='';
-    ['All'].concat(Object.keys(cats).sort(function(a,b){return a==='Uncategorised'?1:b==='Uncategorised'?-1:a.localeCompare(b)})).forEach(function(c){
-      var b=mk('button','chip',c);b.type='button';b.setAttribute('aria-pressed',c===cat);
-      b.appendChild(mk('i','',c==='All'?base.length:cats[c]));b.onclick=function(){cat=c;render()};ch.appendChild(b);
+    var byQ=docs.filter(function(d){return !q||(d.name+' '+catOf(d)+' '+HOLDERS[holderOf(d)].label+' '+(d.file?d.file.name:'')).toLowerCase().indexOf(q)>-1});
+    var hc=$('holders');hc.innerHTML='';
+    [['all','All']].concat(HKEYS.map(function(k){return [k,HOLDERS[k].short]})).forEach(function(p){
+      var c=byQ.filter(function(d){return p[0]==='all'||holderOf(d)===p[0]}).length,b=btn(p[1],function(){hold=p[0];render()},'chip');
+      b.setAttribute('aria-pressed',p[0]===hold);b.appendChild(mk('i','',c));hc.appendChild(b);
     });
-    var shown=base.filter(function(d){return cat==='All'||catOf(d)===cat});
-    var dl=$('cats');dl.innerHTML='';var seen={};docs.forEach(function(d){if(d.cat&&!seen[d.cat]){seen[d.cat]=1;var o=document.createElement('option');o.value=d.cat;dl.appendChild(o)}});
+    var byH=byQ.filter(function(d){return hold==='all'||holderOf(d)===hold}),cats={};
+    byH.forEach(function(d){cats[catOf(d)]=1});if(cat!=='All'&&!cats[cat])cat='All';
+    var sel=$('catSel');sel.innerHTML='';[['All','All categories']].concat(Object.keys(cats).sort(byName).map(function(c){return [c,c]})).forEach(function(c){var o=mk('option','',c[1]);o.value=c[0];sel.appendChild(o)});sel.value=cat;
+    var shown=byH.filter(function(d){return cat==='All'||catOf(d)===cat});
     ['a','d','m'].forEach(function(k){
-      var items=shown.filter(function(d){return kind(d)===k}),box=$('l'+k);box.innerHTML='';$('c'+k).textContent=items.length;
-      var tb=document.querySelector('.tabs [data-k="'+k+'"]');tb.innerHTML='';tb.appendChild(mk('b','',items.length));tb.appendChild(mk('span','',NAMES[k]));
-      tb.setAttribute('aria-selected',k===tab);tb.onclick=function(){tab=k;render()};
+      var items=shown.filter(function(d){return kind(d)===k}),box=$('l'+k);box.innerHTML='';
+      $('c'+k).textContent=items.length;$('n'+k).textContent=items.length;
+      var nb=document.querySelector('.nav [data-k="'+k+'"]');nb.setAttribute('aria-selected',k===tab);
       document.querySelector('.col[data-k="'+k+'"]').classList.toggle('on',k===tab);
-      if(!items.length){box.appendChild(mk('div','empty',q||cat!=='All'?'No documents match.':k==='a'?'No active documents. Tap “Add document” to start.':k==='d'?'Nothing has expired.':'No manual documents yet. Add one without an expiry date.'));return}
+      if(k==='a'){var soon=items.filter(function(d){return daysLeft(d.expiry)<=30}).length;if(soon)box.appendChild(mk('div','alert',soon+(soon===1?' document expires':' documents expire')+' within 30 days'))}
+      if(!items.length){
+        var e=mk('div','empty');e.appendChild(mk('p','',q||cat!=='All'||hold!=='all'?'No documents match.':k==='a'?'No active documents yet.':k==='d'?'Nothing has expired.':'No manual documents yet.'));
+        box.appendChild(e);return;
+      }
       var g={};items.sort(function(x,y){return k==='a'?(x.expiry<y.expiry?-1:1):k==='d'?(x.expiry<y.expiry?1:-1):x.name.localeCompare(y.name)}).forEach(function(d){(g[catOf(d)]=g[catOf(d)]||[]).push(d)});
-      Object.keys(g).sort(function(a,b){return a==='Uncategorised'?1:b==='Uncategorised'?-1:a.localeCompare(b)}).forEach(function(c){
+      Object.keys(g).sort(byName).forEach(function(c){
         var s=mk('div','grp'),h=mk('div','gh');h.appendChild(mk('span','',c));h.appendChild(mk('span','',g[c].length));s.appendChild(h);
         g[c].forEach(function(d){s.appendChild(card(d,k))});box.appendChild(s);
       });
     });
   }
+  document.querySelectorAll('.nav [data-k]').forEach(function(b){b.onclick=function(){tab=b.dataset.k;render();window.scrollTo(0,0)}});
+  $('catSel').onchange=function(){cat=this.value;render()};
+  $('q').oninput=render;
 
-  function openForm(){$('formModal').classList.add('on');$('name').focus()}
-  function closeForm(){$('formModal').classList.remove('on');editId=null;$('f').reset();$('exp').disabled=false;$('ft').textContent='Add document';$('save').textContent='Add document'}
+  /* ---------- add / edit form ---------- */
+  function setHolder(k){formHolder=k;[].forEach.call($('hpick').children,function(b){b.setAttribute('aria-pressed',b.dataset.k===k)})}
+  function buildHolderPick(){var box=$('hpick');box.innerHTML='';HKEYS.forEach(function(k){var b=btn(HOLDERS[k].short==='Firm'?'Firm (Bahar Service Station)':HOLDERS[k].short==='Joint'?'Joint (both)':HOLDERS[k].label,function(){setHolder(k)},'chip');b.dataset.k=k;box.appendChild(b)});setHolder(formHolder)}
+  function buildQuick(){var box=$('qexp');box.innerHTML='';[['+6 months',6],['+1 year',12],['+3 years',36],['+5 years',60]].forEach(function(p){box.appendChild(btn(p[0],function(){var t=new Date();t.setMonth(t.getMonth()+p[1]);$('noexp').checked=false;$('exp').disabled=false;$('exp').value=iso(t)},'chip'))})}
+  function catChips(){
+    var box=$('cchips');box.innerHTML='';var cv=$('cat').value.trim().toLowerCase(),sug=suggest($('name').value+' '+fileHint),seen={},list=[];
+    [sug].concat(DEFAULT_CATS).concat(docs.map(catOf)).forEach(function(c){if(c&&c!=='Uncategorised'&&!seen[c.toLowerCase()]){seen[c.toLowerCase()]=1;list.push(c)}});
+    list.forEach(function(c){var b=btn(c,function(){catTouched=true;$('cat').value=c;$('chint').textContent='';catChips()},'chip'+(c===sug?' sug':''));b.setAttribute('aria-pressed',c.toLowerCase()===cv);box.appendChild(b)});
+  }
+  function autoCat(){
+    var s=suggest($('name').value+' '+fileHint);
+    if(!catTouched&&s){$('cat').value=s;$('chint').textContent='picked from the name'}
+    else if(!catTouched){$('chint').textContent=''}
+    catChips();
+  }
+  function fillFromFile(name){
+    fileHint=name||'';var base=fileHint.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
+    if(!$('name').value.trim()&&base)$('name').value=base;autoCat();
+  }
+  function openForm(){buildHolderPick();buildQuick();catChips();$('formModal').classList.add('on');if(!editId)setTimeout(function(){$('name').focus()},60)}
+  function closeForm(){$('formModal').classList.remove('on');editId=null;catTouched=false;fileHint='';picked=null;formHolder='firm';$('f').reset();$('exp').disabled=false;$('chint').textContent='';$('ft').textContent='Add document';$('save').textContent='Add document'}
   function startEdit(id){
     var d=docs.filter(function(x){return x.id===id})[0];if(!d)return;
-    editId=id;$('name').value=d.name;$('cat').value=d.cat||'';$('link').value=d.link||'';
-    $('noexp').checked=!d.expiry;$('exp').value=d.expiry||'';$('exp').disabled=!d.expiry;
-    var t=d.expiry&&daysLeft(d.expiry)<0?'Renew document':'Edit document';$('ft').textContent=t;$('save').textContent='Save changes';openForm();
+    editId=id;catTouched=true;formHolder=holderOf(d);
+    $('name').value=d.name;$('cat').value=d.cat||'';$('link').value=d.link||'';$('noexp').checked=!d.expiry;$('exp').value=d.expiry||'';$('exp').disabled=!d.expiry;
+    $('ft').textContent=d.expiry&&daysLeft(d.expiry)<0?'Renew document':'Edit document';$('save').textContent='Save changes';openForm();
   }
-  $('addBtn').onclick=function(){closeForm();openForm()};
+  function startAdd(){closeForm();if(hold!=='all')formHolder=hold;openForm()}
+  $('addBtn').onclick=startAdd;$('navAdd').onclick=startAdd;
   $('cancel').onclick=closeForm;
   $('formModal').onclick=function(e){if(e.target===this)closeForm()};
   $('viewModal').onclick=function(e){if(e.target===this)closeView()};
   $('vclose').onclick=closeView;
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeView();closeForm()}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeView();closeForm();closeSet()}});
   $('noexp').onchange=function(){$('exp').disabled=this.checked;if(this.checked)$('exp').value=''};
-  $('q').oninput=render;
-  $('go').onclick=function(){render();$('q').blur()};
-  $('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();render();$('q').blur()}};
+  $('name').oninput=autoCat;
+  $('cat').oninput=function(){catTouched=true;$('chint').textContent='';catChips()};
+  $('file').onchange=function(){var f=this.files[0];if(f)fillFromFile(f.name)};
 
   $('f').onsubmit=function(ev){
     ev.preventDefault();
     var noexp=$('noexp').checked,exp=$('exp').value;
-    if(!noexp&&!exp){$('exp').focus();return}
-    var rec={name:$('name').value.trim(),cat:$('cat').value.trim(),link:$('link').value.trim(),expiry:noexp?null:exp};
+    if(!noexp&&!exp){$('exp').focus();msg('Set an expiry date, or tick “No expiry”.');return}
+    var name=$('name').value.trim(),c=$('cat').value.trim()||suggest(name+' '+fileHint)||'Other';
+    var rec={name:name,holder:formHolder,cat:c,link:$('link').value.trim(),expiry:noexp?null:exp};
     if(picked&&picked.url===rec.link)rec.drive={id:picked.id,mime:picked.mimeType,name:picked.name};
+    else if(!editId&&driveId(rec.link))rec.drive={id:driveId(rec.link),mime:'',name:''};
     var fl=$('file').files[0],id=editId;
     if(editId){docs=docs.map(function(d){return d.id===editId?Object.assign({},d,rec):d})}
     else{rec.id=Date.now();id=rec.id;docs.push(rec)}
-    var done=function(){save();closeForm();render()};
-    if(fl&&tok&&$('upDrive').checked){
+    var finish=function(){save();closeForm();render();var d=docs.filter(function(x){return x.id===id})[0];if(d)organise(d)};
+    if(fl&&tok&&role==='owner'&&$('upDrive').checked){
       msg('Uploading to Google Drive…');
-      upload(fl).then(function(r){docs=docs.map(function(x){return x.id===id?Object.assign({},x,{link:r.webViewLink,drive:{id:r.id,mime:r.mimeType,name:r.name},file:null}):x});msg('Uploaded to Drive.');done()},function(){msg('Drive upload failed. The document was saved without the file.');done()});
+      targetFolder(rec).then(function(pf){return upload(fl,pf)}).then(function(r){
+        docs=docs.map(function(x){return x.id===id?Object.assign({},x,{link:r.webViewLink,drive:{id:r.id,mime:r.mimeType,name:r.name},file:null}):x});msg('Uploaded to Drive.');finish();
+      },function(){msg('Drive upload failed. The document was saved without the file.');finish()});
     }else if(fl){
       idbPut(id,fl).then(function(){
-        docs=docs.map(function(d){return d.id===id?Object.assign({},d,{file:{name:fl.name,type:fl.type,size:fl.size}}):d});msg('');done();
-      },function(){msg('Could not store the file in this browser. The document was saved without it.');done()});
-    }else{msg('');done()}
+        docs=docs.map(function(d){return d.id===id?Object.assign({},d,{file:{name:fl.name,type:fl.type,size:fl.size}}):d});finish();
+      },function(){msg('Could not store the file in this browser.');finish()});
+    }else finish();
   };
 
-
-  /* ---------- Google Drive ---------- */
-  /* Paste your Google values ONCE here, then redeploy. These are public identifiers, not passwords. */
-  var DEFAULTS={clientId:'',apiKey:'',appId:''};
-  var OWNER='baharservicestation@gmail.com',VIEWER='6097sk@gmail.com',FOLDER='Document Tracker',DATA='doc-tracker-data.json';
-  var saved={};try{saved=JSON.parse(localStorage.getItem('doc-tracker-cfg'))||{}}catch(e){}
-  var CFG={clientId:saved.clientId||DEFAULTS.clientId,apiKey:saved.apiKey||DEFAULTS.apiKey,appId:saved.appId||DEFAULTS.appId};
-  var role=null,folderId=null,dataId=null,lastEmail='';try{lastEmail=localStorage.getItem('doc-tracker-last')||''}catch(e){}
-  var tok=null,tokExp=0,tc=null,pend=null,picked=null;
+  /* ---------- Google sign-in ---------- */
   function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=function(){rej(new Error('load'))};document.head.appendChild(s)})}
   function setAuth(){
-    var on=!!tok&&Date.now()<tokExp;
-    $('drvBtn').textContent=on?'Drive connected':'Connect Drive';
-    $('pickRow').hidden=!(on&&role==='owner'&&CFG.apiKey);$('upRow').hidden=!(on&&role==='owner');
-    var lock=!!CFG.clientId&&!on;$('gate').hidden=!lock;$('board').hidden=lock;$('chips').hidden=lock;document.querySelector('.search').hidden=lock;document.querySelector('.tabs').hidden=lock;
-    $('addBtn').hidden=$('fab').hidden=(role==='viewer'||lock);
+    var on=!!tok&&Date.now()<tokExp,isOwner=on&&role==='owner';
+    $('drvBtn').classList.toggle('on',on);$('drvTxt').textContent=on?(role==='owner'?'Owner':role==='viewer'?'Viewer':'Connected'):'Connect';
+    $('pickRow').hidden=!(isOwner&&CFG.apiKey);$('upRow').hidden=!isOwner;
+    var lock=!!CFG.clientId&&!on;document.body.classList.toggle('locked',lock);$('gate').hidden=!lock;
+    $('addBtn').hidden=$('navAdd').hidden=(role==='viewer'||lock);
     render();
   }
   function initAuth(){
@@ -345,60 +473,29 @@ button:active,.btn:active{transform:scale(.97)}
     if(!tc){if(CFG.clientId)msg('Google sign-in is still loading. Try again in a moment.');else{msg('Add your Google Client ID in Setup first.');openSet()}return Promise.reject(new Error('noauth'))}
     return new Promise(function(res,rej){pend={res:res,rej:rej};tc.requestAccessToken({hint:lastEmail||OWNER})});
   }
-  function upload(file){
-    return token().then(function(t){
-      var fd=new FormData();
-      fd.append('metadata',new Blob([JSON.stringify(Object.assign({name:file.name,mimeType:file.type||'application/octet-stream'},folderId?{parents:[folderId]}:{}))],{type:'application/json'}));
-      fd.append('file',file);
-      return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink',{method:'POST',headers:{Authorization:'Bearer '+t},body:fd});
-    }).then(function(r){if(!r.ok)throw new Error('upload '+r.status);return r.json()});
-  }
-  function saveBlob(b,name){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
-  function driveDownload(d,id){
-    msg('Downloading from Drive…');
-    token().then(function(t){return fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:{Authorization:'Bearer '+t}})})
-      .then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()})
-      .then(function(b){saveBlob(b,(d.drive&&d.drive.name)||d.name);msg('')})
-      .catch(function(){msg('Could not download this file from Drive.')});
-  }
-  function moveToDrive(d,btn){
-    btn.disabled=true;btn.textContent='Uploading…';
-    idbGet(d.id).then(function(b){if(!b)throw new Error('missing');return upload(new File([b],d.file.name,{type:d.file.type}))})
-      .then(function(r){docs=docs.map(function(x){return x.id===d.id?Object.assign({},x,{link:r.webViewLink,drive:{id:r.id,mime:r.mimeType,name:r.name},file:null}):x});idbDel(d.id);save();msg('Uploaded to Drive.');render()})
-      .catch(function(){msg('Upload failed. The file is still saved on this device.');render()});
-  }
-  function pick(){
-    token().then(function(t){
-      return loadScript('https://apis.google.com/js/api.js').then(function(){return new Promise(function(res){gapi.load('picker',res)})}).then(function(){
-        var pb=new google.picker.PickerBuilder();if(CFG.appId)pb.setAppId(CFG.appId);pb.addView(new google.picker.DocsView()).setOAuthToken(t).setDeveloperKey(CFG.apiKey).setCallback(function(r){
-          if(r.action==='picked'){var f=r.docs[0];picked=f;$('link').value=f.url;if(!$('name').value)$('name').value=f.name}
-        }).build().setVisible(true);
-      });
-    }).catch(function(){msg('Could not open the Drive picker.')});
-  }
-  function openSet(){$('cid').value=CFG.clientId||'';$('akey').value=CFG.apiKey||'';$('appid').value=CFG.appId||'';$('setModal').classList.add('on')}
-  function closeSet(){$('setModal').classList.remove('on')}
   function api(path,opt){return token().then(function(t){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});return fetch('https://www.googleapis.com'+path,opt)}).then(function(r){if(!r.ok)throw new Error(r.status);return r})}
   function gj(path,opt){return api(path,opt).then(function(r){return r.json()})}
-  function signOut(){if(tok){try{google.accounts.oauth2.revoke(tok,function(){})}catch(e){}}tok=null;role=null;folderId=null;dataId=null;lastEmail='';try{localStorage.removeItem('doc-tracker-last')}catch(e){}setAuth()}
+  function signOut(){if(tok){try{google.accounts.oauth2.revoke(tok,function(){})}catch(e){}}tok=null;role=null;folderId=null;dataId=null;lastEmail='';fcache={};try{localStorage.removeItem('doc-tracker-last')}catch(e){}setAuth()}
+
+  /* ---------- Drive: folders, data, files ---------- */
   function afterSignIn(){
     gj('/drive/v3/about?fields=user(emailAddress)').then(function(j){
       var em=((j.user&&j.user.emailAddress)||'').toLowerCase();
       if(em===OWNER)role='owner';else if(em===VIEWER)role='viewer';
-      else{signOut();msg('This Google account is not allowed. Sign in with '+OWNER+' or '+VIEWER+'.');return}
+      else{signOut();msg('This Google account is not allowed. Use '+OWNER+' or '+VIEWER+'.');return}
       lastEmail=em;try{localStorage.setItem('doc-tracker-last',em)}catch(e){}
-      return findFolder().then(loadRemote);
-    }).then(function(){setAuth()}).catch(function(){msg('Could not read from Drive. Check that the Drive API is enabled and that you signed in with an allowed account.');setAuth()});
+      return findRoot().then(loadRemote);
+    }).then(function(){setAuth()}).catch(function(){msg('Could not read from Drive. Check that the Drive API is enabled and that you used an allowed account.');setAuth()});
   }
-  function findFolder(){
-    var q="name='"+FOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  function findRoot(){
+    var q="name='"+ROOT+"' and mimeType='application/vnd.google-apps.folder' and trashed=false";
     return gj('/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,owners(emailAddress))').then(function(j){
       var f=(j.files||[]).filter(function(x){return (x.owners||[]).some(function(o){return (o.emailAddress||'').toLowerCase()===OWNER})})[0];
       if(f){folderId=f.id;return}
-      if(role!=='owner'){msg('The folder is not set up yet. Ask '+OWNER+' to open the app and connect first.');return}
-      return gj('/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:FOLDER,mimeType:'application/vnd.google-apps.folder'})}).then(function(c){
+      if(role!=='owner'){msg('Nothing is set up yet. Ask '+OWNER+' to open the app and connect first.');return}
+      return gj('/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:ROOT,mimeType:'application/vnd.google-apps.folder'})}).then(function(c){
         folderId=c.id;
-        return api('/drive/v3/files/'+c.id+'/permissions?sendNotificationEmail=false',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'user',emailAddress:VIEWER})}).catch(function(){msg('Folder created, but sharing with '+VIEWER+' failed. Share the folder “'+FOLDER+'” with them in Drive.')});
+        return api('/drive/v3/files/'+c.id+'/permissions?sendNotificationEmail=false',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'user',emailAddress:VIEWER})}).catch(function(){msg('Folder created, but sharing with '+VIEWER+' failed. Share “'+ROOT+'” with them in Drive.')});
       });
     });
   }
@@ -419,7 +516,59 @@ button:active,.btn:active{transform:scale(.97)}
     var fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name:DATA,parents:[folderId],mimeType:'application/json'})],{type:'application/json'}));fd.append('file',body);
     return api('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){dataId=j.id}).catch(function(){msg('Could not save changes to Drive.')});
   }
-  $('gateBtn').onclick=function(){token().catch(function(){})};
+  function ensureFolder(name,parent){
+    var key=parent+'/'+name;if(fcache[key])return Promise.resolve(fcache[key]);
+    var q="name='"+qs(name)+"' and '"+parent+"' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false";
+    return gj('/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id)').then(function(j){
+      if(j.files&&j.files[0])return j.files[0].id;
+      return gj('/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})}).then(function(c){return c.id});
+    }).then(function(id){fcache[key]=id;return id});
+  }
+  function targetFolder(rec){return ensureFolder(HOLDERS[holderOf(rec)].folder,folderId).then(function(h){return ensureFolder(rec.cat||'Other',h)})}
+  function organise(rec){
+    if(role!=='owner'||!folderId||!rec.drive||!rec.drive.id)return Promise.resolve();
+    return targetFolder(rec).then(function(t){
+      return gj('/drive/v3/files/'+rec.drive.id+'?fields=parents').then(function(f){
+        var ps=f.parents||[];if(ps.indexOf(t)>-1)return;
+        return api('/drive/v3/files/'+rec.drive.id+'?addParents='+t+(ps.length?'&removeParents='+ps.join(','):'')+'&fields=id',{method:'PATCH'});
+      });
+    }).catch(function(){});
+  }
+  function upload(file,parent){
+    return token().then(function(t){
+      var fd=new FormData();
+      fd.append('metadata',new Blob([JSON.stringify({name:file.name,mimeType:file.type||'application/octet-stream',parents:[parent]})],{type:'application/json'}));
+      fd.append('file',file);
+      return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink',{method:'POST',headers:{Authorization:'Bearer '+t},body:fd});
+    }).then(function(r){if(!r.ok)throw new Error('upload '+r.status);return r.json()});
+  }
+  function driveDownload(d,id){
+    msg('Downloading from Drive…');
+    token().then(function(t){return fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:{Authorization:'Bearer '+t}})})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()})
+      .then(function(b){saveBlob(b,(d.drive&&d.drive.name)||d.name);msg('')})
+      .catch(function(){msg('Could not download this file from Drive.')});
+  }
+  function moveToDrive(d,b){
+    b.disabled=true;b.textContent='Uploading…';
+    idbGet(d.id).then(function(blob){if(!blob)throw new Error('missing');return targetFolder(d).then(function(pf){return upload(new File([blob],d.file.name,{type:d.file.type}),pf)})})
+      .then(function(r){docs=docs.map(function(x){return x.id===d.id?Object.assign({},x,{link:r.webViewLink,drive:{id:r.id,mime:r.mimeType,name:r.name},file:null}):x});idbDel(d.id);openMenu=null;save();msg('Uploaded to Drive.');render()})
+      .catch(function(){msg('Upload failed. The file is still saved on this device.');render()});
+  }
+  function pick(){
+    token().then(function(t){
+      return loadScript('https://apis.google.com/js/api.js').then(function(){return new Promise(function(res){gapi.load('picker',res)})}).then(function(){
+        var pb=new google.picker.PickerBuilder();if(CFG.appId)pb.setAppId(CFG.appId);
+        pb.addView(new google.picker.DocsView()).setOAuthToken(t).setDeveloperKey(CFG.apiKey).setCallback(function(r){
+          if(r.action==='picked'){var f=r.docs[0];picked=f;$('link').value=f.url;fillFromFile(f.name)}
+        }).build().setVisible(true);
+      });
+    }).catch(function(){msg('Could not open the Drive picker. Check the API key and project number in Setup.')});
+  }
+
+  /* ---------- setup sheet ---------- */
+  function openSet(){$('cid').value=CFG.clientId||'';$('akey').value=CFG.apiKey||'';$('appid').value=CFG.appId||'';$('setModal').classList.add('on')}
+  function closeSet(){$('setModal').classList.remove('on')}
   $('setBtn').onclick=openSet;$('scancel').onclick=closeSet;
   $('setModal').onclick=function(e){if(e.target===this)closeSet()};
   $('sf').onsubmit=function(e){
@@ -427,13 +576,10 @@ button:active,.btn:active{transform:scale(.97)}
     try{localStorage.setItem('doc-tracker-cfg',JSON.stringify(CFG))}catch(x){}
     tok=null;tc=null;closeSet();initAuth();setAuth();
   };
-  $('drvBtn').onclick=function(){
-    if(tok){signOut();msg('Disconnected from Drive.')}
-    else token().catch(function(){});
-  };
+  $('drvBtn').onclick=function(){if(tok){signOut();msg('Disconnected from Drive.')}else token().catch(function(){})};
+  $('gateBtn').onclick=function(){token().catch(function(){})};
   $('pickBtn').onclick=pick;
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSet()});
-  $('fab').onclick=function(){$('addBtn').click()};
+
   load();render();initAuth();setAuth();
 })();
 </script>
