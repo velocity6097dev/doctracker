@@ -41,13 +41,16 @@ button:disabled{opacity:.5}
 .ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #setBtn .t{display:none}
 #addBtn{display:none}
-.search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.search-row{display:block}
 .field{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-width:0}
 .field:focus-within,select:focus{border-color:var(--brand)}
+.field{padding-right:4px}
 .field input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);min-height:44px;min-width:0;outline:0}
 .field svg{stroke:var(--muted)}
-#fbtn{min-height:46px;position:relative}
-#fbn{background:var(--brand);color:var(--on-brand);border-radius:99px;font-size:11px;font-weight:600;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px}
+#fbtn{flex:none;position:relative;width:38px;min-height:38px;height:38px;padding:0;border:0;background:transparent;border-radius:10px;color:var(--muted)}
+#fbtn svg{stroke:currentColor}
+#fbtn[aria-expanded="true"]{background:var(--a-bg);color:var(--brand)}
+#fbn{position:absolute;top:-2px;right:-2px;background:var(--brand);color:var(--on-brand);border-radius:99px;font-size:10px;font-weight:600;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px;line-height:1}
 select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 10px;min-width:0;width:100%}
 
 /* filters */
@@ -64,6 +67,9 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);bo
 .chip.sug[aria-pressed="true"]{color:var(--bg)}
 .fpanel{display:none;grid-template-columns:1fr 1fr;gap:10px;padding:10px 0 2px}
 .fpanel.open{display:grid}
+.fgrp{grid-column:1/-1;min-width:0}
+.fgrp .chips{flex-wrap:wrap;overflow:visible;padding:6px 0 0}
+.fl{font-size:13px;font-weight:500;color:var(--muted)}
 .sum{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:10px 2px 2px;min-height:40px}
 .sum button{min-height:34px;font-size:13px;padding:0 12px;border-radius:99px}
 .alert{width:100%;justify-content:space-between;text-align:left;background:var(--s-bg);color:var(--s);border:0;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:500;margin-top:8px}
@@ -150,9 +156,7 @@ form input:disabled{opacity:.45}
   .brand h1{font-size:24px}
   #addBtn{display:inline-flex}
   .fab{display:none}
-  .search-row{grid-template-columns:minmax(0,1fr)}
-  #fbtn{display:none}
-  .fpanel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fpanel.open{grid-template-columns:repeat(4,minmax(0,1fr))}
   .toast{bottom:24px}
   @media (hover:hover){.card:hover{box-shadow:0 2px 4px rgba(20,40,35,.08),0 10px 26px rgba(20,40,35,.12)}}
 }
@@ -172,17 +176,16 @@ form input:disabled{opacity:.45}
     </div>
   </div>
   <div class="search-row" role="search">
-    <div class="field"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search name, person, category, year" aria-label="Search documents" autocomplete="off"></div>
-    <button type="button" id="fbtn" aria-expanded="false" aria-controls="fpanel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span id="fbn" hidden>0</span></button>
+    <div class="field"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search name, person, category, year" aria-label="Search documents" autocomplete="off"><button type="button" id="fbtn" aria-expanded="false" aria-controls="fpanel" aria-label="Filters and sort" title="Filters and sort"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="fbn" hidden>0</span></button></div>
   </div>
 </div></header>
 
 <div class="wrap" id="gate" hidden><div class="empty" style="margin-top:20px"><p>Sign in with Google to see the documents. Pick your own account in the next screen.</p><button class="primary" id="gateBtn" type="button">Sign in with Google</button></div></div>
 
 <div class="wrap tools">
-  <div class="chips" id="stat" role="group" aria-label="Filter by status"></div>
-  <div class="chips" id="holders" role="group" aria-label="Filter by person"></div>
   <div class="fpanel" id="fpanel">
+    <div class="fgrp"><span class="fl">Status</span><div class="chips" id="stat" role="group" aria-label="Filter by status"></div></div>
+    <div class="fgrp"><span class="fl">Person</span><div class="chips" id="holders" role="group" aria-label="Filter by person"></div></div>
     <label>Category<select id="catSel"></select></label>
     <label>Expiry year<select id="yearSel"></select></label>
     <label>Group by<select id="groupSel"><option value="year">Year</option><option value="person">Person</option><option value="cat">Category</option><option value="status">Status</option><option value="none">No grouping</option></select></label>
@@ -517,7 +520,7 @@ form input:disabled{opacity:.45}
     if(st.year!=='All'&&!yrs[st.year])st.year='All';
     fillSel($('yearSel'),[['All','All years']].concat(Object.keys(yrs).filter(function(y){return y!=='none'}).sort().map(function(y){return [y,y]})).concat(yrs.none?[['none','No expiry']]:[]),st.year);
     $('groupSel').value=st.group;$('sortSel').value=st.sort;
-    var nb=(st.cat!=='All')+(st.year!=='All')+(st.group!=='year')+(st.sort!=='soon');
+    var nb=(st.status!=='all')+(st.hold!=='all')+(st.cat!=='All')+(st.year!=='All')+(st.group!=='year')+(st.sort!=='soon');
     $('fbn').textContent=nb;$('fbn').hidden=!nb;
 
     var shown=filt(null);
@@ -676,7 +679,7 @@ form input:disabled{opacity:.45}
       else{signOut();msg(OWNER&&VIEWER?'This Google account is not allowed. Use '+OWNER+' or '+VIEWER+'.':'Set OWNER_EMAIL and VIEWER_EMAIL in the environment.');return}
       lastEmail=em;try{localStorage.setItem('doc-tracker-last',em)}catch(e){}
       return findRoot().then(loadRemote).then(function(){lastSync=Date.now()});
-    }).then(function(){setAuth()}).catch(function(){msg('Could not read from Drive. Check that the Drive API is enabled and that you used an allowed account.');setAuth()});
+    }).then(function(){setAuth();syncSharing()}).catch(function(){msg('Could not read from Drive. Check that the Drive API is enabled and that you used an allowed account.');setAuth()});
   }
   function refresh(manual){
     if(!tok||!role)return;
@@ -721,12 +724,29 @@ form input:disabled{opacity:.45}
     }).then(function(id){fcache[key]=id;return id});
   }
   function targetFolder(rec){return ensureFolder(HOLDERS[holderOf(rec)].folder,folderId).then(function(h){return ensureFolder(rec.cat||'Other',h)})}
+  /* give the viewer account read access (directly on the file or inherited from the shared folder) */
+  function shareWithViewer(id){
+    if(!VIEWER||!id)return Promise.resolve(false);
+    return gj('/drive/v3/files/'+id+'/permissions?fields=permissions(emailAddress,role)').then(function(j){
+      var has=(j.permissions||[]).some(function(p){return (p.emailAddress||'').toLowerCase()===VIEWER});
+      if(has)return true;
+      return api('/drive/v3/files/'+id+'/permissions?sendNotificationEmail=false',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'user',emailAddress:VIEWER})}).then(function(){return true});
+    }).catch(function(){return false});
+  }
+  function syncSharing(){
+    if(role!=='owner')return Promise.resolve();
+    var ids={};docs.forEach(function(d){var id=(d.drive&&d.drive.id)||driveId(d.link);if(id&&/^https:/.test(d.link||''))ids[id]=1});
+    var list=Object.keys(ids),bad=0,chain=folderId?shareWithViewer(folderId).then(function(ok){if(!ok)msg('Could not share the “'+ROOT+'” folder with '+VIEWER+'.')}):Promise.resolve();
+    list.forEach(function(id){chain=chain.then(function(){return shareWithViewer(id)}).then(function(ok){if(!ok)bad++})});
+    return chain.then(function(){if(bad)msg(bad+(bad===1?' file':' files')+' could not be shared with '+VIEWER+'. They must be owned by '+OWNER+'.')});
+  }
   function organise(rec){
-    if(role!=='owner'||!folderId||!rec.drive||!rec.drive.id)return Promise.resolve();
-    return targetFolder(rec).then(function(t){
-      return gj('/drive/v3/files/'+rec.drive.id+'?fields=parents').then(function(f){
+    var fid=(rec.drive&&rec.drive.id)||driveId(rec.link);
+    if(role!=='owner'||!folderId||!fid)return Promise.resolve();
+    return shareWithViewer(fid).then(function(){return targetFolder(rec)}).then(function(t){
+      return gj('/drive/v3/files/'+fid+'?fields=parents').then(function(f){
         var ps=f.parents||[];if(ps.indexOf(t)>-1)return;
-        return api('/drive/v3/files/'+rec.drive.id+'?addParents='+t+(ps.length?'&removeParents='+ps.join(','):'')+'&fields=id',{method:'PATCH'});
+        return api('/drive/v3/files/'+fid+'?addParents='+t+(ps.length?'&removeParents='+ps.join(','):'')+'&fields=id',{method:'PATCH'});
       });
     }).catch(function(){});
   }
