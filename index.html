@@ -109,6 +109,8 @@ button:active,.btn:active{transform:scale(.97)}
   </div>
 </div></div>
 
+<div class="wrap" id="gate" hidden><div class="empty"><p>Sign in with your Google account to see the documents.</p><button class="primary" id="gateBtn" type="button">Sign in with Google</button></div></div>
+
 <main class="wrap board" id="board">
   <section class="col k-a" data-k="a"><h2>Active <i id="ca">0</i></h2><div id="la"></div></section>
   <section class="col k-d" data-k="d"><h2>Not active <i id="cd">0</i></h2><div id="ld"></div></section>
@@ -123,6 +125,7 @@ button:active,.btn:active{transform:scale(.97)}
     <form id="sf">
       <label>OAuth Client ID (Web application)<input id="cid" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off"></label>
       <label>API key (only needed for “Pick a file from Drive”)<input id="akey" placeholder="AIza…" autocomplete="off"></label>
+      <label>Project number (App ID, for the picker)<input id="appid" placeholder="123456789012" autocomplete="off"></label>
       <p class="meta">In Google Cloud Console: enable the Google Drive API and Google Picker API, create an OAuth client of type Web application, and add the address where you open this file (for example http://localhost:8000) as an Authorized JavaScript origin. Sign-in will not work if you open the file by double-clicking it.</p>
       <div class="acts"><button type="button" id="scancel">Cancel</button><button class="primary" type="submit">Save</button></div>
     </form>
@@ -174,7 +177,7 @@ button:active,.btn:active{transform:scale(.97)}
       {id:6,name:'Brand guidelines',cat:'Reference',link:'',expiry:null}
     ];
   }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(docs))}catch(e){}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(docs))}catch(e){}saveRemote()}
   function msg(t){$('msg').textContent=t||''}
   function daysLeft(s){var p=s.split('-'),e=new Date(+p[0],+p[1]-1,+p[2]),n=new Date();n=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((e-n)/864e5)}
   function plural(n){return n+(n===1?' day':' days')}
@@ -235,8 +238,9 @@ button:active,.btn:active{transform:scale(.97)}
     }else if(d.file){
       var v=mk('button','','View');v.type='button';v.onclick=function(){openView(d)};row.appendChild(v);
       var l=mk('button','','Download');l.type='button';l.onclick=function(){download(d)};row.appendChild(l);
-      if(tok){var u=mk('button','','Upload to Drive');u.type='button';u.onclick=function(){moveToDrive(d,u)};row.appendChild(u)}
+      if(tok&&role==='owner'){var u=mk('button','','Upload to Drive');u.type='button';u.onclick=function(){moveToDrive(d,u)};row.appendChild(u)}
     }
+    if(role==='viewer'){el.appendChild(row);return el}
     var e=mk('button','',k==='d'?'Renew':'Edit');e.type='button';e.onclick=function(){startEdit(d.id)};row.appendChild(e);
     var x=mk('button','',pendingDelete===d.id?'Confirm?':'Delete');x.type='button';
     x.onclick=function(){if(pendingDelete===d.id){docs=docs.filter(function(y){return y.id!==d.id});idbDel(d.id);pendingDelete=null;save()}else{pendingDelete=d.id}render()};
@@ -310,33 +314,41 @@ button:active,.btn:active{transform:scale(.97)}
 
 
   /* ---------- Google Drive ---------- */
-  var CFG={};try{CFG=JSON.parse(localStorage.getItem('doc-tracker-cfg'))||{}}catch(e){}
+  /* Paste your Google values ONCE here, then redeploy. These are public identifiers, not passwords. */
+  var DEFAULTS={clientId:'',apiKey:'',appId:''};
+  var OWNER='baharservicesstation@gmail.com',VIEWER='6097sk@gmail.com',FOLDER='Document Tracker',DATA='doc-tracker-data.json';
+  var saved={};try{saved=JSON.parse(localStorage.getItem('doc-tracker-cfg'))||{}}catch(e){}
+  var CFG={clientId:saved.clientId||DEFAULTS.clientId,apiKey:saved.apiKey||DEFAULTS.apiKey,appId:saved.appId||DEFAULTS.appId};
+  var role=null,folderId=null,dataId=null,lastEmail='';try{lastEmail=localStorage.getItem('doc-tracker-last')||''}catch(e){}
   var tok=null,tokExp=0,tc=null,pend=null,picked=null;
   function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=function(){rej(new Error('load'))};document.head.appendChild(s)})}
   function setAuth(){
     var on=!!tok&&Date.now()<tokExp;
     $('drvBtn').textContent=on?'Drive connected':'Connect Drive';
-    $('pickRow').hidden=!(on&&CFG.apiKey);$('upRow').hidden=!on;
+    $('pickRow').hidden=!(on&&role==='owner'&&CFG.apiKey);$('upRow').hidden=!(on&&role==='owner');
+    var lock=!!CFG.clientId&&!on;$('gate').hidden=!lock;$('board').hidden=lock;$('chips').hidden=lock;document.querySelector('.search').hidden=lock;document.querySelector('.tabs').hidden=lock;
+    $('addBtn').hidden=$('fab').hidden=(role==='viewer'||lock);
     render();
   }
   function initAuth(){
     if(!CFG.clientId)return;
     loadScript('https://accounts.google.com/gsi/client').then(function(){
-      tc=google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:'https://www.googleapis.com/auth/drive.file',callback:function(r){
+      tc=google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:'https://www.googleapis.com/auth/drive',error_callback:function(e){if(pend)pend.rej(e);pend=null;if(!tok)setAuth()},callback:function(r){
         if(r.error){if(pend)pend.rej(r);pend=null;msg('Google sign-in failed: '+r.error);return}
-        tok=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;if(pend)pend.res(tok);pend=null;msg('');setAuth();
+        tok=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;if(pend)pend.res(tok);pend=null;msg('');setAuth();afterSignIn();
       }});
+      if(lastEmail){try{tc.requestAccessToken({hint:lastEmail})}catch(e){}}
     }).catch(function(){msg('Could not load Google sign-in. Check your connection or ad blocker.')});
   }
   function token(){
     if(tok&&Date.now()<tokExp)return Promise.resolve(tok);
     if(!tc){if(CFG.clientId)msg('Google sign-in is still loading. Try again in a moment.');else{msg('Add your Google Client ID in Setup first.');openSet()}return Promise.reject(new Error('noauth'))}
-    return new Promise(function(res,rej){pend={res:res,rej:rej};tc.requestAccessToken({prompt:tok?'':'consent'})});
+    return new Promise(function(res,rej){pend={res:res,rej:rej};tc.requestAccessToken({hint:lastEmail||OWNER})});
   }
   function upload(file){
     return token().then(function(t){
       var fd=new FormData();
-      fd.append('metadata',new Blob([JSON.stringify({name:file.name,mimeType:file.type||'application/octet-stream'})],{type:'application/json'}));
+      fd.append('metadata',new Blob([JSON.stringify(Object.assign({name:file.name,mimeType:file.type||'application/octet-stream'},folderId?{parents:[folderId]}:{}))],{type:'application/json'}));
       fd.append('file',file);
       return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink',{method:'POST',headers:{Authorization:'Bearer '+t},body:fd});
     }).then(function(r){if(!r.ok)throw new Error('upload '+r.status);return r.json()});
@@ -347,7 +359,7 @@ button:active,.btn:active{transform:scale(.97)}
     token().then(function(t){return fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:{Authorization:'Bearer '+t}})})
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()})
       .then(function(b){saveBlob(b,(d.drive&&d.drive.name)||d.name);msg('')})
-      .catch(function(){msg('Could not download from Drive. This app can only read files that were uploaded or picked through it.')});
+      .catch(function(){msg('Could not download this file from Drive.')});
   }
   function moveToDrive(d,btn){
     btn.disabled=true;btn.textContent='Uploading…';
@@ -358,23 +370,65 @@ button:active,.btn:active{transform:scale(.97)}
   function pick(){
     token().then(function(t){
       return loadScript('https://apis.google.com/js/api.js').then(function(){return new Promise(function(res){gapi.load('picker',res)})}).then(function(){
-        new google.picker.PickerBuilder().addView(new google.picker.DocsView()).setOAuthToken(t).setDeveloperKey(CFG.apiKey).setCallback(function(r){
+        var pb=new google.picker.PickerBuilder();if(CFG.appId)pb.setAppId(CFG.appId);pb.addView(new google.picker.DocsView()).setOAuthToken(t).setDeveloperKey(CFG.apiKey).setCallback(function(r){
           if(r.action==='picked'){var f=r.docs[0];picked=f;$('link').value=f.url;if(!$('name').value)$('name').value=f.name}
         }).build().setVisible(true);
       });
     }).catch(function(){msg('Could not open the Drive picker.')});
   }
-  function openSet(){$('cid').value=CFG.clientId||'';$('akey').value=CFG.apiKey||'';$('setModal').classList.add('on')}
+  function openSet(){$('cid').value=CFG.clientId||'';$('akey').value=CFG.apiKey||'';$('appid').value=CFG.appId||'';$('setModal').classList.add('on')}
   function closeSet(){$('setModal').classList.remove('on')}
+  function api(path,opt){return token().then(function(t){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});return fetch('https://www.googleapis.com'+path,opt)}).then(function(r){if(!r.ok)throw new Error(r.status);return r})}
+  function gj(path,opt){return api(path,opt).then(function(r){return r.json()})}
+  function signOut(){if(tok){try{google.accounts.oauth2.revoke(tok,function(){})}catch(e){}}tok=null;role=null;folderId=null;dataId=null;lastEmail='';try{localStorage.removeItem('doc-tracker-last')}catch(e){}setAuth()}
+  function afterSignIn(){
+    gj('/drive/v3/about?fields=user(emailAddress)').then(function(j){
+      var em=((j.user&&j.user.emailAddress)||'').toLowerCase();
+      if(em===OWNER)role='owner';else if(em===VIEWER)role='viewer';
+      else{signOut();msg('This Google account is not allowed. Sign in with '+OWNER+' or '+VIEWER+'.');return}
+      lastEmail=em;try{localStorage.setItem('doc-tracker-last',em)}catch(e){}
+      return findFolder().then(loadRemote);
+    }).then(function(){setAuth()}).catch(function(){msg('Could not read from Drive. Check that the Drive API is enabled and that you signed in with an allowed account.');setAuth()});
+  }
+  function findFolder(){
+    var q="name='"+FOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+    return gj('/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,owners(emailAddress))').then(function(j){
+      var f=(j.files||[]).filter(function(x){return (x.owners||[]).some(function(o){return (o.emailAddress||'').toLowerCase()===OWNER})})[0];
+      if(f){folderId=f.id;return}
+      if(role!=='owner'){msg('The folder is not set up yet. Ask '+OWNER+' to open the app and connect first.');return}
+      return gj('/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:FOLDER,mimeType:'application/vnd.google-apps.folder'})}).then(function(c){
+        folderId=c.id;
+        return api('/drive/v3/files/'+c.id+'/permissions?sendNotificationEmail=false',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'user',emailAddress:VIEWER})}).catch(function(){msg('Folder created, but sharing with '+VIEWER+' failed. Share the folder “'+FOLDER+'” with them in Drive.')});
+      });
+    });
+  }
+  function loadRemote(){
+    if(!folderId)return;
+    var q="'"+folderId+"' in parents and name='"+DATA+"' and trashed=false";
+    return gj('/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id)').then(function(j){
+      var f=(j.files||[])[0];
+      if(f){dataId=f.id;return api('/drive/v3/files/'+f.id+'?alt=media').then(function(r){return r.json()}).then(function(a){docs=Array.isArray(a)?a:[]})}
+      if(role==='owner'){docs=docs.filter(function(x){return x.id>1000});return saveRemote()}
+      docs=[];
+    });
+  }
+  function saveRemote(){
+    if(role!=='owner'||!folderId)return Promise.resolve();
+    var body=new Blob([JSON.stringify(docs)],{type:'application/json'});
+    if(dataId)return api('/upload/drive/v3/files/'+dataId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:body}).catch(function(){msg('Could not save changes to Drive.')});
+    var fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name:DATA,parents:[folderId],mimeType:'application/json'})],{type:'application/json'}));fd.append('file',body);
+    return api('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){dataId=j.id}).catch(function(){msg('Could not save changes to Drive.')});
+  }
+  $('gateBtn').onclick=function(){token().catch(function(){})};
   $('setBtn').onclick=openSet;$('scancel').onclick=closeSet;
   $('setModal').onclick=function(e){if(e.target===this)closeSet()};
   $('sf').onsubmit=function(e){
-    e.preventDefault();CFG={clientId:$('cid').value.trim(),apiKey:$('akey').value.trim()};
+    e.preventDefault();CFG={clientId:$('cid').value.trim(),apiKey:$('akey').value.trim(),appId:$('appid').value.trim()};
     try{localStorage.setItem('doc-tracker-cfg',JSON.stringify(CFG))}catch(x){}
     tok=null;tc=null;closeSet();initAuth();setAuth();
   };
   $('drvBtn').onclick=function(){
-    if(tok){try{google.accounts.oauth2.revoke(tok,function(){})}catch(e){}tok=null;setAuth();msg('Disconnected from Drive.')}
+    if(tok){signOut();msg('Disconnected from Drive.')}
     else token().catch(function(){});
   };
   $('pickBtn').onclick=pick;
