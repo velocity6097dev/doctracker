@@ -143,6 +143,31 @@ form input:disabled{opacity:.45}
 .stick{position:sticky;bottom:0;background:var(--surface);padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin-top:2px}
 .help{color:var(--muted);font-size:13px;margin:0}
 
+.unit{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:var(--h-joint);background:color-mix(in srgb,currentColor 13%,transparent);border-radius:6px;padding:1px 8px;vertical-align:1px}
+.det{white-space:pre-wrap;font-size:13px;margin-top:6px;padding:6px 8px;background:var(--bg);border-radius:8px;overflow-wrap:anywhere}
+.det.nt{color:var(--muted);font-style:italic}
+.ghost{border:0;background:transparent;color:var(--brand);min-height:36px;padding:0;margin-top:6px;justify-content:flex-start}
+.hist{margin-top:4px;border-top:1px solid var(--line)}
+.hr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.hr button{min-height:32px;font-size:13px}
+.row.sub{flex-wrap:wrap}.row.sub>*{flex:1 1 30%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;resize:vertical}
+.renew .nr{display:none}
+.rctl{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rbody{align-items:stretch;justify-content:flex-start;display:block;background:var(--surface);padding:14px}
+.rbody h2{font-size:20px}.rbody h3{font:700 16px "Bricolage Grotesque",sans-serif;margin:16px 0 6px}.rbody p{margin:2px 0 8px;color:var(--muted);font-size:13px}
+.rt{width:100%;border-collapse:collapse;font-size:13px}.rt th,.rt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.rt th{color:var(--muted);font-weight:600}
+.rt .x{color:var(--d);font-weight:600}.rt .w{color:var(--s);font-weight:600}
+@media print{
+  body.printing>*:not(#repModal){display:none!important}
+  body.printing::before{display:none}
+  body.printing #repModal{position:static;display:block;background:#fff}
+  body.printing #repModal .sheet{height:auto;max-height:none;overflow:visible;border-radius:0;display:block}
+  body.printing .noprint{display:none!important}
+  body.printing .rbody{overflow:visible;padding:0}
+  body.printing .rbody,body.printing .rbody *{color:#000!important;background:transparent!important;border-color:#999!important}
+}
 @media (min-width:601px){
   .modal{align-items:center;padding:20px}
   .sheet{width:min(540px,100%);max-height:92%;border-radius:20px;padding:14px 20px 0}
@@ -169,6 +194,7 @@ form input:disabled{opacity:.45}
   <div class="top">
     <div class="brand"><h1>Bahar Service Station</h1><p>Documents</p></div>
     <div class="hbtns">
+      <button id="repBtn" type="button" aria-label="Print or share report" title="Print or share report"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></button>
       <button id="refBtn" type="button" aria-label="Refresh" title="Refresh" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button>
       <button id="drvBtn" type="button"><i class="dot"></i><span id="drvTxt">Connect</span></button>
       <button id="setBtn" type="button" aria-label="Setup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="t">Setup</span></button>
@@ -205,19 +231,26 @@ form input:disabled{opacity:.45}
     <div class="grab"></div>
     <h2 id="ft">Add document</h2>
     <form id="f">
-      <label>Document name<input id="name" required placeholder="e.g. Vehicle insurance 2026" autocomplete="off"></label>
-      <fieldset><legend>Whose document is it?</legend><div class="chips wc" id="hpick"></div></fieldset>
-      <fieldset><legend>Category<small id="chint"></small></legend><input id="cat" placeholder="Type or tap a category" autocomplete="off"><div class="chips wc" id="cchips"></div></fieldset>
-      <fieldset><legend>Expiry</legend>
-        <label class="chk"><input id="noexp" type="checkbox"> No expiry (manual document)</label>
-        <input id="exp" type="date" aria-label="Expiry date">
+      <p class="help" id="rnote" hidden></p>
+      <div class="nr" id="presetBox"><label>Quick start<span class="chips wc" id="presets"></span></label></div>
+      <label class="nr">Document name<input id="name" required placeholder="e.g. W&amp;M certificate" autocomplete="off"></label>
+      <label>Machine / unit (optional)<input id="unit" placeholder="e.g. Machine 1" autocomplete="off"></label>
+      <fieldset class="nr"><legend>Whose document is it?</legend><div class="chips wc" id="hpick"></div></fieldset>
+      <fieldset class="nr"><legend>Category<small id="chint"></small></legend><input id="cat" placeholder="Type or tap a category" autocomplete="off"><div class="chips wc" id="cchips"></div></fieldset>
+      <div class="two"><label>Certificate / doc no.<input id="docno" autocomplete="off"></label><label>Certificate / issue date<input id="issue" type="date"></label></div>
+      <fieldset><legend>Expiry<small>tap a validity to fill it from the issue date</small></legend>
         <div class="chips wc" id="qexp"></div>
+        <input id="exp" type="date" aria-label="Expiry date">
+        <label class="chk nr"><input id="noexp" type="checkbox"> No expiry (manual document)</label>
       </fieldset>
+      <label>Details (e.g. MPD make, serial no., nozzles)<textarea id="det" rows="3"></textarea></label>
+      <label class="nr">Issuing authority<input id="auth" autocomplete="off"></label>
+      <label class="nr">Notes<textarea id="notes" rows="2"></textarea></label>
       <fieldset><legend>File</legend>
         <input id="link" type="url" placeholder="Paste a Google Drive link" aria-label="Google Drive link">
         <div class="acts" id="pickRow" hidden><button type="button" id="pickBtn">Pick a file from Drive</button></div>
         <input id="file" type="file" aria-label="Attach a file">
-        <label class="chk" id="upRow" hidden><input id="upDrive" type="checkbox" checked> Upload to Drive, filed by person and category</label>
+        <label class="chk" id="upRow" hidden><input id="upDrive" type="checkbox" checked> Upload to Drive, filed by person, status and category</label>
       </fieldset>
       <div class="acts stick"><button type="button" id="cancel">Cancel</button><button class="primary" id="save" type="submit">Add document</button></div>
     </form>
@@ -228,6 +261,12 @@ form input:disabled{opacity:.45}
   <div class="sheet wide"><div class="vtop"><b id="vtitle"></b><div class="vb"><button type="button" id="vdl" hidden>Download</button><button type="button" id="vclose">Close</button></div></div><div class="vbody" id="vbody"></div></div>
 </div>
 
+<div class="modal" id="repModal" role="dialog" aria-modal="true" aria-labelledby="rtitle">
+  <div class="sheet wide"><div class="vtop noprint"><b id="rtitle">Report</b><div class="vb"><button class="primary" type="button" id="rprint">Print / PDF</button><button type="button" id="rshare">Share</button><button type="button" id="rclose">Close</button></div></div>
+    <div class="rctl noprint"><select id="rhold" aria-label="Person"></select><select id="rstat" aria-label="Status"><option value="all">All documents</option><option value="active">Not expired</option><option value="soon">Expiring soon</option><option value="expired">Expired</option></select></div>
+    <div class="vbody rbody" id="rbody"></div></div>
+</div>
+
 <div class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="st">
   <div class="sheet">
     <div class="grab"></div>
@@ -236,6 +275,7 @@ form input:disabled{opacity:.45}
       <label>OAuth Client ID<input id="cid" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off"></label>
       <label>API key (for the Drive picker)<input id="akey" placeholder="AIza…" autocomplete="off"></label>
       <label>Project number (App ID)<input id="appid" placeholder="123456789012" autocomplete="off"></label>
+      <label class="chk"><input id="calChk" type="checkbox" checked> Add expiry reminders to this account’s Google Calendar</label>
       <p class="help">These normally come from the deployment’s environment variables. Values saved here apply to this browser only and override them.</p>
       <div class="acts stick"><button type="button" id="scancel">Cancel</button><button class="primary" type="submit">Save</button></div>
     </form>
@@ -274,7 +314,8 @@ form input:disabled{opacity:.45}
   var KEY='doc-tracker-v1',UIKEY='doc-tracker-ui',docs=[],editId=null,pendingDelete=null,openMenu=null;
   var st={q:'',status:'all',hold:'all',cat:'All',year:'All',group:'year',sort:'soon'},collapsed={};
   var cur=null,dbp=null,toastT=null,catTouched=false,formHolder='firm',fileHint='';
-  var vseq=0,curBlob=null,curName='',lastSync=0;
+  var vseq=0,curBlob=null,curName='',lastSync=0,renewId=null,valMonths=0,expTouched=false,histOpen=null,calBlocked=false,syncBusy=false,syncAgain=false,CACHE={sh:{},org:{},cal:{}};
+  var calOn=true;try{calOn=localStorage.getItem('doc-tracker-calon')!=='0'}catch(e){}
   var $=function(id){return document.getElementById(id)};
   var saved={};try{saved=JSON.parse(localStorage.getItem('doc-tracker-cfg'))||{}}catch(e){}
   var CFG={clientId:saved.clientId||DEFAULTS.clientId,apiKey:saved.apiKey||DEFAULTS.apiKey,appId:saved.appId||DEFAULTS.appId};
@@ -300,6 +341,14 @@ form input:disabled{opacity:.45}
   function qs(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
   function suggest(text){var t=(text||'').toLowerCase();for(var i=0;i<RULES.length;i++)if(RULES[i][1].test(t))return RULES[i][0];return ''}
   function byName(a,b){return a==='Uncategorised'?1:b==='Uncategorised'?-1:a.localeCompare(b)}
+
+  function ttl(d){return d.name+(d.unit?' · '+d.unit:'')}
+  function addMonths(s,m){var p=s.split('-'),y=+p[0],mo=+p[1]-1+m,dd=+p[2],last=new Date(y,mo+1,0).getDate();return iso(new Date(y,mo,Math.min(dd,last)))}
+  function monthsBetween(a,b){var n=Math.round((new Date(b)-new Date(a))/2629800000);return n>0?n:0}
+  function nextUnit(u){var m=/^(.*?)(\d+)\s*$/.exec(u||'');return m?m[1]+(+m[2]+1):(u?u+' 2':'Machine 2')}
+  function cleanName(x){return String(x).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()}
+  function loadCache(){try{CACHE=JSON.parse(localStorage.getItem('doc-tracker-cache:'+lastEmail))||CACHE}catch(e){}CACHE.sh=CACHE.sh||{};CACHE.org=CACHE.org||{};CACHE.cal=CACHE.cal||{}}
+  function saveCache(){try{localStorage.setItem('doc-tracker-cache:'+lastEmail,JSON.stringify(CACHE))}catch(e){}}
 
   function load(){
     try{var r=localStorage.getItem(KEY);if(r){docs=JSON.parse(r);return}}catch(e){}
@@ -416,19 +465,23 @@ form input:disabled{opacity:.45}
   function btn(label,fn,cls){var b=mk('button',cls||'',label);b.type='button';b.onclick=fn;return b}
 
   function card(d){
-    var k=status(d),el=mk('div','card c-'+k),n=d.expiry?daysLeft(d.expiry):0,id=driveId(d.link),https=/^https:\/\//.test(d.link||''),hk=holderOf(d),owner=role!=='viewer';
+    var k=status(d),el=mk('div','card c-'+k),n=d.expiry?daysLeft(d.expiry):0,id=driveId(d.link),https=/^https:\/\//.test(d.link||''),hk=holderOf(d),owner=role!=='viewer',nh=(d.history||[]).length;
     var head=mk('div','ch');head.appendChild(mk('div','tile',(d.name.trim()[0]||'?').toUpperCase()));
-    var info=mk('div','info');info.appendChild(mk('b','',d.name));
-    var meta=mk('div','meta');meta.appendChild(mk('span','hb h-'+hk,HOLDERS[hk].short));meta.appendChild(mk('span','',catOf(d)));info.appendChild(meta);
+    var info=mk('div','info'),nb=mk('b','',d.name);if(d.unit)nb.appendChild(mk('span','unit',d.unit));info.appendChild(nb);
+    var meta=mk('div','meta');meta.appendChild(mk('span','hb h-'+hk,HOLDERS[hk].short));meta.appendChild(mk('span','',catOf(d)));if(d.authority)meta.appendChild(mk('span','',d.authority));info.appendChild(meta);
+    var ids=[];if(d.docNo)ids.push('No. '+d.docNo);if(d.issueDate)ids.push('issued '+fmt(d.issueDate));
+    if(ids.length)info.appendChild(mk('div','sub1',ids.join(' · ')));
     var src=d.link&&https?'On Google Drive':d.file?'On this device only: '+d.file.name+' ('+size(d.file.size)+')':'No file attached';
     info.appendChild(mk('div','sub1',src+(d.expiry?(k==='expired'?' · expired ':' · valid till ')+fmt(d.expiry):'')));
+    if(d.details)info.appendChild(mk('div','det',d.details));
+    if(d.notes)info.appendChild(mk('div','det nt',d.notes));
     var p=k==='none'?['p-man','No expiry']:k==='expired'?['p-dead','Expired '+span(-n)+' ago']:k==='soon'?['p-soon',n===0?'Expires today':'Expires in '+plural(n)]:['p-ok','Valid · '+span(n)+' left'];
     info.appendChild(mk('span','pill '+p[0],p[1]));head.appendChild(info);el.appendChild(head);
     var row=mk('div','row');
     if(d.link&&https){
       if(id&&CFG.clientId){
-        row.appendChild(btn('View',function(){viewDrive(d,id)}));
-        row.appendChild(btn('Download',function(){driveDownload(d,id)}));
+        row.appendChild(btn('View',function(){viewDrive({name:ttl(d)},id)}));
+        row.appendChild(btn('Download',function(){driveDownload({name:ttl(d)},id)}));
       }else{
         row.appendChild(lnk('View',id?'https://drive.google.com/file/d/'+id+'/view':d.link));
         if(id)row.appendChild(lnk('Download','https://drive.google.com/uc?export=download&id='+id));
@@ -436,17 +489,32 @@ form input:disabled{opacity:.45}
     }else if(d.file){
       row.appendChild(btn('View',function(){openView(d)}));row.appendChild(btn('Download',function(){downloadLocal(d)}));
     }else if(owner){row.appendChild(btn('Add file',function(){startEdit(d.id)}))}
+    if(owner&&(k==='soon'||k==='expired'))row.appendChild(btn('Renew',function(){startRenew(d.id)},'primary'));
     if(owner){var mb=btn('⋯',function(){openMenu=openMenu===d.id?null:d.id;render()},'more');mb.setAttribute('aria-label','More options');mb.setAttribute('aria-expanded',openMenu===d.id);row.appendChild(mb)}
     if(row.children.length)el.appendChild(row);
     if(owner&&openMenu===d.id){
       var sub=mk('div','row sub');
-      sub.appendChild(btn(k==='expired'?'Renew':'Edit',function(){startEdit(d.id)}));
+      sub.appendChild(btn('Edit',function(){startEdit(d.id)}));
+      sub.appendChild(btn('Renew',function(){startRenew(d.id)}));
+      sub.appendChild(btn('Add another unit',function(){addUnit(d)}));
       if(d.file&&tok&&role==='owner'){var u=btn('Upload to Drive',function(){moveToDrive(d,u)});sub.appendChild(u)}
       sub.appendChild(btn(pendingDelete===d.id?'Tap to confirm':'Delete',function(){
-        if(pendingDelete===d.id){docs=docs.filter(function(y){return y.id!==d.id});idbDel(d.id);pendingDelete=null;openMenu=null;save()}else{pendingDelete=d.id}
+        if(pendingDelete===d.id){docs=docs.filter(function(y){return y.id!==d.id});idbDel(d.id);pendingDelete=null;openMenu=null;save();runSync()}else{pendingDelete=d.id}
         render();
       }));
       el.appendChild(sub);
+    }
+    if(nh){
+      el.appendChild(btn((histOpen===d.id?'Hide':'Show')+' history ('+nh+')',function(){histOpen=histOpen===d.id?null:d.id;render()},'ghost'));
+      if(histOpen===d.id){
+        var hl=mk('div','hist');
+        d.history.slice().reverse().forEach(function(h){
+          var r=mk('div','hr');r.appendChild(mk('span','',(h.docNo?'No. '+h.docNo:'No number')+(h.issueDate?' · issued '+fmt(h.issueDate):'')+(h.expiry?' · till '+fmt(h.expiry):'')));
+          var hid=driveId(h.link);if(hid&&CFG.clientId&&/^https:/.test(h.link))r.appendChild(btn('View',function(){viewDrive({name:ttl(d)+' (old)'},hid)}));
+          hl.appendChild(r);
+        });
+        el.appendChild(hl);
+      }
     }
     return el;
   }
@@ -455,7 +523,7 @@ form input:disabled{opacity:.45}
   function filt(skip){
     var q=st.q.toLowerCase();
     return docs.filter(function(d){
-      if(skip!=='q'&&q&&(d.name+' '+catOf(d)+' '+HOLDERS[holderOf(d)].label+' '+(d.file?d.file.name:'')+' '+(d.expiry?fmt(d.expiry):'')).toLowerCase().indexOf(q)<0)return false;
+      if(skip!=='q'&&q&&([ttl(d),catOf(d),HOLDERS[holderOf(d)].label,d.docNo,d.authority,d.details,d.notes,d.file?d.file.name:'',d.expiry?fmt(d.expiry):''].join(' ')).toLowerCase().indexOf(q)<0)return false;
       var sv=status(d);
       if(skip!=='status'&&st.status!=='all'){
         if(st.status==='valid'){if(sv!=='valid'&&sv!=='soon')return false}
@@ -468,12 +536,12 @@ form input:disabled{opacity:.45}
     });
   }
   function cmp(a,b){
-    if(st.sort==='name')return a.name.localeCompare(b.name);
+    if(st.sort==='name')return ttl(a).localeCompare(ttl(b));
     if(st.sort==='added')return (b.id||0)-(a.id||0);
     var ax=a.expiry,bx=b.expiry;
-    if(!ax&&!bx)return a.name.localeCompare(b.name);
+    if(!ax&&!bx)return ttl(a).localeCompare(ttl(b));
     if(!ax)return 1;if(!bx)return -1;
-    if(ax===bx)return a.name.localeCompare(b.name);
+    if(ax===bx)return ttl(a).localeCompare(ttl(b));
     return st.sort==='late'?(ax<bx?1:-1):(ax<bx?-1:1);
   }
   function groupKey(d){
@@ -578,7 +646,14 @@ form input:disabled{opacity:.45}
   /* ---------- add / edit form ---------- */
   function setHolder(k){formHolder=k;[].forEach.call($('hpick').children,function(b){b.setAttribute('aria-pressed',b.dataset.k===k)})}
   function buildHolderPick(){var box=$('hpick');box.innerHTML='';HKEYS.forEach(function(k){var b=btn(HOLDERS[k].short==='Firm'?'Firm (Bahar Service Station)':HOLDERS[k].short==='Joint'?'Joint (both)':HOLDERS[k].label,function(){setHolder(k)},'chip');b.dataset.k=k;box.appendChild(b)});setHolder(formHolder)}
-  function buildQuick(){var box=$('qexp');box.innerHTML='';[['+6 months',6],['+1 year',12],['+3 years',36],['+5 years',60]].forEach(function(p){box.appendChild(btn(p[0],function(){var t=new Date();t.setMonth(t.getMonth()+p[1]);$('noexp').checked=false;$('exp').disabled=false;$('exp').value=iso(t)},'chip'))})}
+  function applyValidity(){if(!valMonths||expTouched)return;$('noexp').checked=false;$('exp').disabled=false;$('exp').value=addMonths($('issue').value||iso(new Date()),valMonths)}
+  function buildQuick(){var box=$('qexp');box.innerHTML='';[['6 months',6],['1 year',12],['2 years',24],['3 years',36],['5 years',60]].forEach(function(p){var b=btn(p[0],function(){valMonths=p[1];expTouched=false;applyValidity();buildQuick()},'chip');b.setAttribute('aria-pressed',valMonths===p[1]);box.appendChild(b)})}
+  function buildPresets(){
+    var b=$('presets');b.innerHTML='';$('presetBox').hidden=!!editId;
+    [['W&M certificate · 2 years',{name:'W&M certificate',cat:'Licence',unit:'Machine 1',m:24}],['Vehicle insurance · 1 year',{name:'Vehicle insurance',cat:'Insurance',unit:'',m:12}]].forEach(function(x){
+      b.appendChild(btn(x[0],function(){var v=x[1];$('name').value=v.name;$('cat').value=v.cat;catTouched=true;if(v.unit&&!$('unit').value)$('unit').value=v.unit;valMonths=v.m;expTouched=false;applyValidity();catChips();buildQuick()},'chip'));
+    });
+  }
   function catChips(){
     var box=$('cchips');box.innerHTML='';var cv=$('cat').value.trim().toLowerCase(),sug=suggest($('name').value+' '+fileHint),seen={},list=[];
     [sug].concat(DEFAULT_CATS).concat(docs.map(catOf)).forEach(function(c){if(c&&c!=='Uncategorised'&&!seen[c.toLowerCase()]){seen[c.toLowerCase()]=1;list.push(c)}});
@@ -594,13 +669,30 @@ form input:disabled{opacity:.45}
     fileHint=name||'';var base=fileHint.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
     if(!$('name').value.trim()&&base)$('name').value=base;autoCat();
   }
-  function openForm(){buildHolderPick();buildQuick();catChips();$('formModal').classList.add('on');if(!editId)setTimeout(function(){$('name').focus()},60)}
-  function closeForm(){$('formModal').classList.remove('on');editId=null;catTouched=false;fileHint='';picked=null;formHolder='firm';$('f').reset();$('exp').disabled=false;$('chint').textContent='';$('ft').textContent='Add document';$('save').textContent='Add document'}
+  function openForm(){buildHolderPick();buildQuick();buildPresets();catChips();$('formModal').classList.add('on');if(!editId)setTimeout(function(){$('name').focus()},60)}
+  function closeForm(){$('formModal').classList.remove('on');editId=null;renewId=null;valMonths=0;expTouched=false;catTouched=false;fileHint='';picked=null;formHolder='firm';$('f').reset();$('f').classList.remove('renew');$('rnote').hidden=true;$('exp').disabled=false;$('chint').textContent='';$('ft').textContent='Add document';$('save').textContent='Add document'}
   function startEdit(id){
     var d=docs.filter(function(x){return x.id===id})[0];if(!d)return;
-    editId=id;catTouched=true;formHolder=holderOf(d);
-    $('name').value=d.name;$('cat').value=d.cat||'';$('link').value=d.link||'';$('noexp').checked=!d.expiry;$('exp').value=d.expiry||'';$('exp').disabled=!d.expiry;
-    $('ft').textContent=d.expiry&&daysLeft(d.expiry)<0?'Renew document':'Edit document';$('save').textContent='Save changes';openForm();
+    editId=id;catTouched=true;formHolder=holderOf(d);valMonths=d.validity||0;expTouched=true;
+    $('name').value=d.name;$('unit').value=d.unit||'';$('cat').value=d.cat||'';$('link').value=d.link||'';$('docno').value=d.docNo||'';$('issue').value=d.issueDate||'';$('auth').value=d.authority||'';$('det').value=d.details||'';$('notes').value=d.notes||'';
+    $('noexp').checked=!d.expiry;$('exp').value=d.expiry||'';$('exp').disabled=!d.expiry;
+    $('ft').textContent='Edit document';$('save').textContent='Save changes';openForm();
+  }
+  function startRenew(id){
+    var d=docs.filter(function(x){return x.id===id})[0];if(!d)return;
+    var first=!(d.expiry||d.docNo);
+    editId=id;renewId=id;catTouched=true;formHolder=holderOf(d);expTouched=false;
+    valMonths=d.validity||(d.issueDate&&d.expiry?monthsBetween(d.issueDate,d.expiry):0);
+    $('name').value=d.name;$('unit').value=d.unit||'';$('cat').value=d.cat||'';$('det').value=d.details||'';$('auth').value=d.authority||'';$('notes').value=d.notes||'';
+    $('link').value='';$('docno').value='';$('issue').value='';$('noexp').checked=false;$('exp').disabled=false;$('exp').value='';
+    $('f').classList.add('renew');$('rnote').hidden=false;
+    $('rnote').textContent=first?'Enter the certificate number and dates for this unit.':'Enter the new certificate number and dates. Everything else stays the same, and the old certificate is kept in history.';
+    $('ft').textContent=(first?'Certificate details':'Renew')+' · '+ttl(d);$('save').textContent='Save';openForm();
+  }
+  function addUnit(d){
+    if(!d.unit)d.unit='Machine 1';
+    var c={id:Date.now(),name:d.name,unit:nextUnit(d.unit),holder:d.holder,cat:d.cat,authority:d.authority||'',details:d.details||'',notes:'',validity:d.validity||0,link:'',expiry:null,docNo:'',issueDate:''};
+    docs.push(c);openMenu=null;save();render();startRenew(c.id);
   }
   function startAdd(){closeForm();if(st.hold!=='all')formHolder=st.hold;openForm()}
   $('addBtn').onclick=startAdd;$('fab').onclick=startAdd;
@@ -609,7 +701,8 @@ form input:disabled{opacity:.45}
   $('viewModal').onclick=function(e){if(e.target===this)closeView()};
   $('vclose').onclick=closeView;
   $('vdl').onclick=function(){if(curBlob)saveBlob(curBlob,curName)};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeView();closeForm();closeSet()}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('repModal').classList.remove('on');closeView();closeForm();closeSet()}});
+  $('issue').onchange=applyValidity;$('exp').oninput=function(){expTouched=true};
   $('noexp').onchange=function(){$('exp').disabled=this.checked;if(this.checked)$('exp').value=''};
   $('name').oninput=autoCat;
   $('cat').oninput=function(){catTouched=true;$('chint').textContent='';catChips()};
@@ -617,16 +710,20 @@ form input:disabled{opacity:.45}
 
   $('f').onsubmit=function(ev){
     ev.preventDefault();
-    var noexp=$('noexp').checked,exp=$('exp').value;
+    var noexp=$('noexp').checked,exp=$('exp').value,o=renewId?docs.filter(function(x){return x.id===renewId})[0]:null;
     if(!noexp&&!exp){$('exp').focus();msg('Set an expiry date, or tick “No expiry”.');return}
+    if(o&&o.expiry&&exp&&exp<=o.expiry){msg('The new expiry must be later than the old one ('+fmt(o.expiry)+').');return}
     var name=$('name').value.trim(),c=$('cat').value.trim()||suggest(name+' '+fileHint)||'Other';
-    var rec={name:name,holder:formHolder,cat:c,link:$('link').value.trim(),expiry:noexp?null:exp};
-    if(picked&&picked.url===rec.link)rec.drive={id:picked.id,mime:picked.mimeType,name:picked.name};
-    else if(!editId&&driveId(rec.link))rec.drive={id:driveId(rec.link),mime:'',name:''};
+    var rec={name:name,unit:$('unit').value.trim(),holder:formHolder,cat:c,docNo:$('docno').value.trim(),issueDate:$('issue').value||'',authority:$('auth').value.trim(),details:$('det').value.trim(),notes:$('notes').value.trim(),validity:valMonths||0,link:$('link').value.trim(),expiry:noexp?null:exp};
+    var did=driveId(rec.link);rec.drive=picked&&picked.url===rec.link?{id:picked.id,mime:picked.mimeType,name:picked.name}:did?{id:did,mime:'',name:''}:null;
     var fl=$('file').files[0],id=editId;
+    if(o){
+      if(o.expiry||o.docNo)rec.history=(o.history||[]).concat([{docNo:o.docNo||'',issueDate:o.issueDate||'',expiry:o.expiry||null,link:o.link||'',renewedOn:iso(new Date())}]);
+      rec.file=null;
+    }
     if(editId){docs=docs.map(function(d){return d.id===editId?Object.assign({},d,rec):d})}
     else{rec.id=Date.now();id=rec.id;docs.push(rec)}
-    var finish=function(){save();closeForm();render();var d=docs.filter(function(x){return x.id===id})[0];if(d)organise(d)};
+    var finish=function(){save();closeForm();render();runSync()};
     if(fl&&tok&&role==='owner'&&$('upDrive').checked){
       msg('Uploading to Google Drive…');
       targetFolder(rec).then(function(pf){return upload(fl,pf)}).then(function(r){
@@ -645,7 +742,7 @@ form input:disabled{opacity:.45}
     var on=!!tok&&Date.now()<tokExp,isOwner=on&&role==='owner';
     $('drvBtn').classList.toggle('on',on);$('drvTxt').textContent=on?(role==='owner'?'Owner':role==='viewer'?'Viewer':'Connected'):'Connect';
     $('drvBtn').title=on?'Tap to sign out':'Sign in with Google';
-    $('refBtn').hidden=!(on&&role);
+    $('refBtn').hidden=!(on&&role);$('repBtn').hidden=!!CFG.clientId&&!on;
     $('pickRow').hidden=!(isOwner&&CFG.apiKey);$('upRow').hidden=!isOwner;
     var lock=!!CFG.clientId&&!on;document.body.classList.toggle('locked',lock);$('gate').hidden=!lock;
     $('addBtn').hidden=$('fab').hidden=(role==='viewer'||lock);
@@ -654,7 +751,7 @@ form input:disabled{opacity:.45}
   function initAuth(){
     if(!CFG.clientId)return;
     loadScript('https://accounts.google.com/gsi/client').then(function(){
-      tc=google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:'https://www.googleapis.com/auth/drive',error_callback:function(e){if(pend)pend.rej(e);pend=null;if(!tok)setAuth()},callback:function(r){
+      tc=google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.events',error_callback:function(e){if(pend)pend.rej(e);pend=null;if(!tok)setAuth()},callback:function(r){
         if(r.error){if(pend)pend.rej(r);pend=null;msg('Google sign-in failed: '+r.error);return}
         tok=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;if(pend)pend.res(tok);pend=null;msg('');setAuth();afterSignIn();
       }});
@@ -677,13 +774,13 @@ form input:disabled{opacity:.45}
       var em=((j.user&&j.user.emailAddress)||'').toLowerCase();
       if(OWNER&&em===OWNER)role='owner';else if(VIEWER&&em===VIEWER)role='viewer';
       else{signOut();msg(OWNER&&VIEWER?'This Google account is not allowed. Use '+OWNER+' or '+VIEWER+'.':'Set OWNER_EMAIL and VIEWER_EMAIL in the environment.');return}
-      lastEmail=em;try{localStorage.setItem('doc-tracker-last',em)}catch(e){}
+      lastEmail=em;try{localStorage.setItem('doc-tracker-last',em)}catch(e){}loadCache();
       return findRoot().then(loadRemote).then(function(){lastSync=Date.now()});
-    }).then(function(){setAuth();syncSharing()}).catch(function(){msg('Could not read from Drive. Check that the Drive API is enabled and that you used an allowed account.');setAuth()});
+    }).then(function(){setAuth();runSync()}).catch(function(){msg('Could not read from Drive. Check that the Drive API is enabled and that you used an allowed account.');setAuth()});
   }
   function refresh(manual){
     if(!tok||!role)return;
-    if(manual)msg('Refreshing…');
+    if(manual){msg('Refreshing…');CACHE={sh:{},org:{},cal:{}};saveCache();calBlocked=false}
     afterSignIn().then(function(){if(manual&&role)msg('Up to date.')});
   }
   function findRoot(){
@@ -723,32 +820,81 @@ form input:disabled{opacity:.45}
       return gj('/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})}).then(function(c){return c.id});
     }).then(function(id){fcache[key]=id;return id});
   }
-  function targetFolder(rec){return ensureFolder(HOLDERS[holderOf(rec)].folder,folderId).then(function(h){return ensureFolder(rec.cat||'Other',h)})}
   /* give the viewer account read access (directly on the file or inherited from the shared folder) */
   function shareWithViewer(id){
     if(!VIEWER||!id)return Promise.resolve(false);
+    if(CACHE.sh[id])return Promise.resolve(true);
     return gj('/drive/v3/files/'+id+'/permissions?fields=permissions(emailAddress,role)').then(function(j){
       var has=(j.permissions||[]).some(function(p){return (p.emailAddress||'').toLowerCase()===VIEWER});
       if(has)return true;
       return api('/drive/v3/files/'+id+'/permissions?sendNotificationEmail=false',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'reader',type:'user',emailAddress:VIEWER})}).then(function(){return true});
-    }).catch(function(){return false});
+    }).then(function(ok){CACHE.sh[id]=1;saveCache();return ok},function(){return false});
   }
-  function syncSharing(){
-    if(role!=='owner')return Promise.resolve();
-    var ids={};docs.forEach(function(d){var id=(d.drive&&d.drive.id)||driveId(d.link);if(id&&/^https:/.test(d.link||''))ids[id]=1});
-    var list=Object.keys(ids),bad=0,chain=folderId?shareWithViewer(folderId).then(function(ok){if(!ok)msg('Could not share the “'+ROOT+'” folder with '+VIEWER+'.')}):Promise.resolve();
-    list.forEach(function(id){chain=chain.then(function(){return shareWithViewer(id)}).then(function(ok){if(!ok)bad++})});
-    return chain.then(function(){if(bad)msg(bad+(bad===1?' file':' files')+' could not be shared with '+VIEWER+'. They must be owned by '+OWNER+'.')});
+  /* Drive layout: Document Tracker / person / Active or Expired / category. Files also get a descriptive name. */
+  function targetFolder(rec,forced){
+    var sf=(forced||status(rec))==='expired'?'Expired':'Active';
+    return ensureFolder(HOLDERS[holderOf(rec)].folder,folderId).then(function(h){return ensureFolder(sf,h)}).then(function(f){return ensureFolder(rec.cat||'Other',f)});
   }
-  function organise(rec){
-    var fid=(rec.drive&&rec.drive.id)||driveId(rec.link);
-    if(role!=='owner'||!folderId||!fid)return Promise.resolve();
-    return shareWithViewer(fid).then(function(){return targetFolder(rec)}).then(function(t){
-      return gj('/drive/v3/files/'+fid+'?fields=parents').then(function(f){
-        var ps=f.parents||[];if(ps.indexOf(t)>-1)return;
-        return api('/drive/v3/files/'+fid+'?addParents='+t+(ps.length?'&removeParents='+ps.join(','):'')+'&fields=id',{method:'PATCH'});
+  function fileLabel(m){var a=[m.name];if(m.unit)a.push(m.unit);if(m.docNo)a.push('No '+m.docNo);if(m.expiry)a.push('till '+m.expiry);return cleanName(a.join(' - '))}
+  function organiseFile(fid,m,forced){
+    var sig=[fid,holderOf(m),m.cat,forced||status(m),m.name,m.unit,m.docNo,m.expiry].join('|');
+    if(CACHE.org[fid]===sig)return Promise.resolve(true);
+    var ok=true;
+    return shareWithViewer(fid).then(function(s){ok=s;return targetFolder(m,forced)}).then(function(t){
+      return gj('/drive/v3/files/'+fid+'?fields=name,parents').then(function(f){
+        var ps=f.parents||[],ext=/\.[A-Za-z0-9]{1,5}$/.exec(f.name||''),want=fileLabel(m)+(ext?ext[0]:''),body={},url='/drive/v3/files/'+fid+'?fields=id';
+        if(ps.indexOf(t)<0)url+='&addParents='+t+(ps.length?'&removeParents='+ps.join(','):'');
+        if(f.name!==want)body.name=want;
+        if(url.indexOf('addParents')<0&&!body.name)return;
+        return api(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       });
-    }).catch(function(){});
+    }).then(function(){CACHE.org[fid]=sig;saveCache()}).catch(function(){}).then(function(){return ok});
+  }
+  function syncDrive(){
+    if(role!=='owner'||!folderId)return Promise.resolve();
+    var jobs=[{fid:folderId}],bad=0,chain;
+    docs.forEach(function(d){
+      var id=driveId(d.link);if(id&&/^https:/.test(d.link||''))jobs.push({fid:id,m:d});
+      (d.history||[]).forEach(function(h){var hid=driveId(h.link);if(hid&&/^https:/.test(h.link||''))jobs.push({fid:hid,m:Object.assign({},d,{docNo:h.docNo,expiry:h.expiry}),f:'expired'})});
+    });
+    chain=Promise.resolve();
+    jobs.forEach(function(j){chain=chain.then(function(){return j.m?organiseFile(j.fid,j.m,j.f):shareWithViewer(j.fid)}).then(function(ok){if(ok===false)bad++})});
+    return chain.then(function(){if(bad)msg(bad+(bad===1?' item':' items')+' could not be shared with '+VIEWER+'. They must be owned by '+OWNER+'.')});
+  }
+  /* Google Calendar reminders (each signed-in account keeps its own events) */
+  var CAL='/calendar/v3/calendars/primary/events',JH={'Content-Type':'application/json'};
+  function calBody(d){
+    var tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'Asia/Kolkata';
+    return {id:'bsdoc'+d.id,status:'confirmed',summary:'Document expires: '+ttl(d),
+      description:HOLDERS[holderOf(d)].label+(d.docNo?'\nNo. '+d.docNo:'')+(d.authority?'\n'+d.authority:'')+'\nOpen the Documents app to renew.',
+      start:{dateTime:d.expiry+'T09:00:00',timeZone:tz},end:{dateTime:d.expiry+'T09:30:00',timeZone:tz},
+      reminders:{useDefault:false,overrides:[{method:'popup',minutes:40320},{method:'popup',minutes:10080},{method:'email',minutes:10080},{method:'popup',minutes:1440},{method:'popup',minutes:0}]}};
+  }
+  function calUpsert(d){
+    var b=calBody(d);
+    return api(CAL,{method:'POST',headers:JH,body:JSON.stringify(b)}).catch(function(e){
+      if(e.message==='409')return api(CAL+'/'+b.id,{method:'PUT',headers:JH,body:JSON.stringify(b)});
+      throw e;
+    });
+  }
+  function calDelete(id){return api(CAL+'/bsdoc'+id+'?sendUpdates=none',{method:'DELETE'}).catch(function(e){if(e.message!=='404'&&e.message!=='410')throw e})}
+  function syncCalendar(){
+    if(!calOn||calBlocked||!tok||!role)return Promise.resolve();
+    var chain=Promise.resolve(),keep={};
+    function step(fn,done){chain=chain.then(fn).then(done)}
+    docs.forEach(function(d){
+      var want=d.expiry&&status(d)!=='expired',sig=ttl(d)+'|'+d.expiry+'|'+d.docNo;
+      if(want)keep[d.id]=1;
+      if(want&&CACHE.cal[d.id]!==sig)step(function(){return calUpsert(d)},function(){CACHE.cal[d.id]=sig;saveCache()});
+    });
+    Object.keys(CACHE.cal).forEach(function(k){if(!keep[k])step(function(){return calDelete(k)},function(){delete CACHE.cal[k];saveCache()})});
+    return chain.catch(function(e){if(e&&(e.message==='403'||e.message==='401')){calBlocked=true;msg('Calendar reminders are off: enable the Google Calendar API and allow calendar access, then tap refresh.')}});
+  }
+  function runSync(){
+    if(!tok||!role)return;
+    if(syncBusy){syncAgain=true;return}
+    syncBusy=true;
+    (role==='owner'?syncDrive():Promise.resolve()).then(syncCalendar).catch(function(){}).then(function(){syncBusy=false;if(syncAgain){syncAgain=false;runSync()}});
   }
   function upload(file,parent){
     return token().then(function(t){
@@ -775,13 +921,57 @@ form input:disabled{opacity:.45}
     }).catch(function(){msg('Could not open the Drive picker. Check the API key and project number in Setup.')});
   }
 
+
+  /* ---------- report: print / share per person ---------- */
+  function byExp(a,b){var x=a.expiry||'9999',y=b.expiry||'9999';return x===y?ttl(a).localeCompare(ttl(b)):(x<y?-1:1)}
+  function repRows(k){
+    var h=$('rhold').value,s=$('rstat').value;
+    return docs.filter(function(d){var x=status(d);return holderOf(d)===k&&(h==='all'||h===k)&&(s==='all'||(s==='active'?x!=='expired':x===s))}).sort(byExp);
+  }
+  function stText(d){var x=status(d);return x==='expired'?'Expired':x==='soon'?'Expiring soon':x==='none'?'No expiry':'Valid'}
+  function renderReport(){
+    var b=$('rbody');b.innerHTML='';var today=fmt(iso(new Date())),any=false;
+    b.appendChild(mk('h2','','Bahar Service Station · Documents'));b.appendChild(mk('p','','As of '+today));
+    HKEYS.forEach(function(k){
+      var rs=repRows(k);if(!rs.length)return;any=true;
+      b.appendChild(mk('h3','',HOLDERS[k].label));
+      var t=mk('table','rt'),hd=mk('tr');['Document','No.','Issued','Valid till','Status'].forEach(function(x){hd.appendChild(mk('th','',x))});t.appendChild(hd);
+      rs.forEach(function(d){var tr=mk('tr'),x=status(d);
+        tr.appendChild(mk('td','',ttl(d)));tr.appendChild(mk('td','',d.docNo||'-'));tr.appendChild(mk('td','',d.issueDate?fmt(d.issueDate):'-'));tr.appendChild(mk('td','',d.expiry?fmt(d.expiry):'-'));
+        tr.appendChild(mk('td',x==='expired'?'x':x==='soon'?'w':'',stText(d)));t.appendChild(tr)});
+      b.appendChild(t);
+    });
+    if(!any)b.appendChild(mk('p','','No documents match.'));
+  }
+  function repText(){
+    var L=['Bahar Service Station · documents ('+fmt(iso(new Date()))+')'];
+    HKEYS.forEach(function(k){var rs=repRows(k);if(!rs.length)return;L.push('','*'+HOLDERS[k].label+'*');
+      rs.forEach(function(d){L.push('• '+ttl(d)+(d.docNo?' (No. '+d.docNo+')':'')+' - '+(d.expiry?(status(d)==='expired'?'EXPIRED ':'valid till ')+fmt(d.expiry):'no expiry'))})});
+    return L.join('\n');
+  }
+  function openReport(){
+    var h=$('rhold');fillSel(h,[['all','Everyone']].concat(HKEYS.map(function(k){return [k,HOLDERS[k].label]})),st.hold);
+    $('rstat').value='all';renderReport();$('repModal').classList.add('on');
+  }
+  $('repBtn').onclick=openReport;
+  $('rhold').onchange=$('rstat').onchange=renderReport;
+  $('rclose').onclick=function(){$('repModal').classList.remove('on')};
+  $('repModal').onclick=function(e){if(e.target===this)this.classList.remove('on')};
+  $('rprint').onclick=function(){document.body.classList.add('printing');window.print();setTimeout(function(){document.body.classList.remove('printing')},500)};
+  window.addEventListener('afterprint',function(){document.body.classList.remove('printing')});
+  $('rshare').onclick=function(){
+    var t=repText();
+    if(navigator.share)navigator.share({title:'Documents',text:t}).catch(function(){});
+    else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+  };
+
   /* ---------- setup sheet (fallback when env values are not deployed) ---------- */
-  function openSet(){$('cid').value=CFG.clientId||'';$('akey').value=CFG.apiKey||'';$('appid').value=CFG.appId||'';$('setModal').classList.add('on')}
+  function openSet(){$('calChk').checked=calOn;$('cid').value=CFG.clientId||'';$('akey').value=CFG.apiKey||'';$('appid').value=CFG.appId||'';$('setModal').classList.add('on')}
   function closeSet(){$('setModal').classList.remove('on')}
   $('setBtn').onclick=openSet;$('scancel').onclick=closeSet;
   $('setModal').onclick=function(e){if(e.target===this)closeSet()};
   $('sf').onsubmit=function(e){
-    e.preventDefault();CFG={clientId:$('cid').value.trim(),apiKey:$('akey').value.trim(),appId:$('appid').value.trim()};
+    e.preventDefault();calOn=$('calChk').checked;try{localStorage.setItem('doc-tracker-calon',calOn?'1':'0')}catch(x){}if(calOn)calBlocked=false;CFG={clientId:$('cid').value.trim(),apiKey:$('akey').value.trim(),appId:$('appid').value.trim()};
     try{localStorage.setItem('doc-tracker-cfg',JSON.stringify(CFG))}catch(x){}
     tok=null;tc=null;closeSet();initAuth();setAuth();
   };
