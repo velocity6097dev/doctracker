@@ -316,7 +316,7 @@ button:active,.btn:active{transform:scale(.97)}
   /* ---------- Google Drive ---------- */
   /* Paste your Google values ONCE here, then redeploy. These are public identifiers, not passwords. */
   var DEFAULTS={clientId:'',apiKey:'',appId:''};
-  var OWNER='baharservicesstation@gmail.com',VIEWER='6097sk@gmail.com',FOLDER='Document Tracker',DATA='doc-tracker-data.json';
+  var OWNER='baharservicestation@gmail.com',VIEWER='6097sk@gmail.com',FOLDER='Document Tracker',DATA='doc-tracker-data.json';
   var saved={};try{saved=JSON.parse(localStorage.getItem('doc-tracker-cfg'))||{}}catch(e){}
   var CFG={clientId:saved.clientId||DEFAULTS.clientId,apiKey:saved.apiKey||DEFAULTS.apiKey,appId:saved.appId||DEFAULTS.appId};
   var role=null,folderId=null,dataId=null,lastEmail='';try{lastEmail=localStorage.getItem('doc-tracker-last')||''}catch(e){}
