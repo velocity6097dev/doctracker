@@ -162,15 +162,6 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
 .rbody h2{font-size:20px}.rbody h3{font:700 16px "Bricolage Grotesque",sans-serif;margin:16px 0 6px}.rbody p{margin:2px 0 8px;color:var(--muted);font-size:13px}
 .rt{width:100%;border-collapse:collapse;font-size:13px}.rt th,.rt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.rt th{color:var(--muted);font-weight:600}
 .rt .x{color:var(--d);font-weight:600}.rt .w{color:var(--s);font-weight:600}
-@media print{
-  body.printing>*:not(#repModal){display:none!important}
-  body.printing::before{display:none}
-  body.printing #repModal{position:static;display:block;background:#fff}
-  body.printing #repModal .sheet{height:auto;max-height:none;overflow:visible;border-radius:0;display:block}
-  body.printing .noprint{display:none!important}
-  body.printing .rbody{overflow:visible;padding:0}
-  body.printing .rbody,body.printing .rbody *{color:#000!important;background:transparent!important;border-color:#999!important}
-}
 @media (min-width:601px){
   .modal{align-items:center;padding:20px}
   .sheet{width:min(540px,100%);max-height:92%;border-radius:20px;padding:14px 20px 0}
@@ -189,6 +180,12 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   @media (hover:hover){.card:hover{box-shadow:0 2px 4px rgba(20,40,35,.08),0 10px 26px rgba(20,40,35,.12)}}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.rn{font-size:11.5px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.mcert,.mrow{display:grid;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px}
+.mcert>b{font-size:14px;color:var(--ink)}
+.mrh{display:flex;justify-content:space-between;align-items:center}
+.mrh b{color:var(--ink);font-size:14px}.mrh .ghost{margin:0}
+#mAdd{width:100%}
 .locked .search-row,.locked .tools,.locked #list,.locked .fab{display:none!important}
 </style>
 </head>
@@ -197,7 +194,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   <div class="top">
     <div class="brand"><h1>Bahar Service Station</h1><p>Documents</p></div>
     <div class="hbtns">
-      <button id="repBtn" type="button" aria-label="Print or share report" title="Print or share report"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></button>
+      <button id="repBtn" type="button" aria-label="Share report as PDF" title="Share report as PDF"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg></button>
       <button id="refBtn" type="button" aria-label="Refresh" title="Refresh" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button>
       <button id="drvBtn" type="button"><i class="dot"></i><span id="drvTxt">Connect</span></button>
       <button id="logoutBtn" type="button" aria-label="Sign out" title="Sign out" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
@@ -218,7 +215,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     <div class="fgrp"><span class="fl">Person</span><div class="chips" id="holders" role="group" aria-label="Filter by person"></div></div>
     <label>Category<select id="catSel"></select></label>
     <label>Expiry year<select id="yearSel"></select></label>
-    <label>Group by<select id="groupSel"><option value="year">Year</option><option value="person">Person</option><option value="cat">Category</option><option value="status">Status</option><option value="none">No grouping</option></select></label>
+    <label>Group by<select id="groupSel"><option value="year">Year</option><option value="person">Person</option><option value="cat">Category</option><option value="unit">Machine</option><option value="status">Status</option><option value="none">No grouping</option></select></label>
     <label>Sort by<select id="sortSel"><option value="soon">Expiry: soonest first</option><option value="late">Expiry: latest first</option><option value="name">Name A to Z</option><option value="added">Recently added</option></select></label>
   </div>
   <div id="alertBox"></div>
@@ -241,12 +238,14 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
       <label>Machine / unit (optional)<input id="unit" placeholder="e.g. Machine 1" autocomplete="off"></label>
       <fieldset class="nr"><legend>Whose document is it?</legend><div class="chips wc" id="hpick"></div></fieldset>
       <fieldset class="nr"><legend>Category<small id="chint"></small></legend><input id="cat" placeholder="Type or tap a category" autocomplete="off"><div class="chips wc" id="cchips"></div></fieldset>
+      <label id="serialBox">Machine serial no. (only if the document is for a machine)<input id="serial" autocomplete="off"></label>
       <div class="two"><label>Certificate / doc no.<input id="docno" autocomplete="off"></label><label>Certificate / issue date<input id="issue" type="date"></label></div>
       <fieldset><legend>Expiry<small>tap a validity to fill it from the issue date</small></legend>
         <div class="chips wc" id="qexp"></div>
         <input id="exp" type="date" aria-label="Expiry date">
         <label class="chk nr"><input id="noexp" type="checkbox"> No expiry (manual document)</label>
       </fieldset>
+      <fieldset id="rnwBox"><legend>Renewal<small>does it renew, and does the number change?</small></legend><div class="chips wc" id="rnwPick"></div><p class="help" id="rnwHelp"></p></fieldset>
       <label>Details (e.g. MPD make, serial no., nozzles)<textarea id="det" rows="3"></textarea></label>
       <label class="nr">Issuing authority<input id="auth" autocomplete="off"></label>
       <label class="nr">Notes<textarea id="notes" rows="2"></textarea></label>
@@ -266,9 +265,41 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
 </div>
 
 <div class="modal" id="repModal" role="dialog" aria-modal="true" aria-labelledby="rtitle">
-  <div class="sheet wide"><div class="vtop noprint"><b id="rtitle">Report</b><div class="vb"><button class="primary" type="button" id="rprint">Print / PDF</button><button type="button" id="rshare">Share</button><button type="button" id="rclose">Close</button></div></div>
-    <div class="rctl noprint" id="rctl"><select id="rhold" aria-label="Person"></select><select id="rstat" aria-label="Status"><option value="all">All documents</option><option value="active">Not expired</option><option value="soon">Expiring soon</option><option value="expired">Expired</option></select></div>
+  <div class="sheet wide"><div class="vtop"><b id="rtitle">Report</b><div class="vb"><button class="primary" type="button" id="rshare">Share PDF</button><button type="button" id="rclose">Close</button></div></div>
+    <div class="rctl" id="rctl"><select id="rhold" aria-label="Person"></select><select id="rstat" aria-label="Status"><option value="all">All documents</option><option value="active">Not expired</option><option value="soon">Expiring soon</option><option value="expired">Expired</option></select></div>
     <div class="vbody rbody" id="rbody"></div></div>
+</div>
+
+<div class="modal" id="mpdModal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 id="mt">Add MPD machines</h2>
+    <form id="mf">
+      <p class="help">Each machine has its own serial number and two certificates, each with its own certificate number. Fill in the machines and both certificates are created for every one of them.</p>
+      <div class="mcert"><b>Certificate 1</b>
+        <label>Name<input id="mc1" value="W&amp;M certificate 1" autocomplete="off"></label>
+        <div class="two"><label>Renewal<select id="mr1"><option value="new">Renewable · new number</option><option value="same">Renewable · same number</option><option value="none">Not renewable</option></select></label><label>Valid for<select id="mv1"><option value="6">6 months</option><option value="12">1 year</option><option value="24" selected>2 years</option><option value="36">3 years</option><option value="60">5 years</option></select></label></div>
+      </div>
+      <div class="mcert"><b>Certificate 2</b>
+        <label>Name<input id="mc2" value="W&amp;M certificate 2" autocomplete="off"></label>
+        <div class="two"><label>Renewal<select id="mr2"><option value="new">Renewable · new number</option><option value="same">Renewable · same number</option><option value="none">Not renewable</option></select></label><label>Valid for<select id="mv2"><option value="6">6 months</option><option value="12">1 year</option><option value="24" selected>2 years</option><option value="36">3 years</option><option value="60">5 years</option></select></label></div>
+      </div>
+      <div class="two"><label>Issue date<input id="mIssue" type="date"></label><label>Issuing authority<input id="mAuth" autocomplete="off"></label></div>
+      <p class="help" id="mExp"></p>
+      <div id="mrows" style="display:grid;gap:12px"></div>
+      <button type="button" id="mAdd">+ Add another machine</button>
+      <div class="acts stick"><button type="button" id="mCancel">Cancel</button><button class="primary" type="submit">Add certificates</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="sht">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 id="sht">Ready to share</h2>
+    <p class="help" id="shMsg"></p>
+    <div class="acts stick"><button type="button" id="shCancel">Cancel</button><button class="primary" type="button" id="shGo">Share</button></div>
+  </div>
 </div>
 
 <div class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="st">
@@ -326,7 +357,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
 
   var KEY='doc-tracker-v1',UIKEY='doc-tracker-ui',SESSKEY='doc-tracker-session',docs=[],editId=null,pendingDelete=null,openMenu=null;
   var st={q:'',status:'all',hold:'all',cat:'All',year:'All',group:'year',sort:'soon'},collapsed={};
-  var selMode=false,sel={},repMode='full',repSelDocs=[];
+  var selMode=false,sel={},formRenewal='',renewFirst=false,renewAsk=false;
   var cur=null,dbp=null,toastT=null,catTouched=false,formHolder='firm',fileHint='';
   var vseq=0,curBlob=null,curName='',lastSync=0,renewId=null,valMonths=0,expTouched=false,histOpen=null,calBlocked=false,syncBusy=false,syncAgain=false,CACHE={sh:{},org:{},cal:{}};
   var calOn=true;try{calOn=localStorage.getItem('doc-tracker-calon')!=='0'}catch(e){}
@@ -335,7 +366,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   var CFG={clientId:saved.clientId||DEFAULTS.clientId,apiKey:saved.apiKey||DEFAULTS.apiKey,appId:saved.appId||DEFAULTS.appId};
   var tok=null,tokExp=0,tc=null,pend=null,picked=null,role=null,folderId=null,dataId=null,lastEmail='',fcache={};
   try{lastEmail=localStorage.getItem('doc-tracker-last')||''}catch(e){}
-  try{var ui=JSON.parse(localStorage.getItem(UIKEY)||'{}');if(/^(year|person|cat|status|none)$/.test(ui.group))st.group=ui.group;if(/^(soon|late|name|added)$/.test(ui.sort))st.sort=ui.sort}catch(e){}
+  try{var ui=JSON.parse(localStorage.getItem(UIKEY)||'{}');if(/^(year|person|cat|unit|status|none)$/.test(ui.group))st.group=ui.group;if(/^(soon|late|name|added)$/.test(ui.sort))st.sort=ui.sort}catch(e){}
   function saveUI(){try{localStorage.setItem(UIKEY,JSON.stringify({group:st.group,sort:st.sort}))}catch(e){}}
 
   /* ---------- helpers ---------- */
@@ -357,6 +388,10 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   function byName(a,b){return a==='Uncategorised'?1:b==='Uncategorised'?-1:a.localeCompare(b)}
 
   function ttl(d){return d.name+(d.unit?' · '+d.unit:'')}
+  function docById(id){return docs.filter(function(x){return x.id===id})[0]}
+  function unitOf(d){return d.unit||'No machine'}
+  function renewTag(d){return d.renewal==='same'?'Renews · same no.':d.renewal==='new'?'Renews · new no.':d.renewal==='none'&&d.expiry?'Not renewable':''}
+  function rnwOf(d){return (!d.expiry&&d.renewal==='none')?'':(d.renewal||'')}
   function addMonths(s,m){var p=s.split('-'),y=+p[0],mo=+p[1]-1+m,dd=+p[2],last=new Date(y,mo+1,0).getDate();return iso(new Date(y,mo,Math.min(dd,last)))}
   function monthsBetween(a,b){var n=Math.round((new Date(b)-new Date(a))/2629800000);return n>0?n:0}
   function nextUnit(u){var m=/^(.*?)(\d+)\s*$/.exec(u||'');return m?m[1]+(+m[2]+1):(u?u+' 2':'Machine 2')}
@@ -488,14 +523,15 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
       head.appendChild(cb);
     }else head.appendChild(mk('div','tile',(d.name.trim()[0]||'?').toUpperCase()));
     var info=mk('div','info'),nb=mk('b','',d.name);if(d.unit)nb.appendChild(mk('span','unit',d.unit));info.appendChild(nb);
-    var meta=mk('div','meta');meta.appendChild(mk('span','hb h-'+hk,HOLDERS[hk].short));meta.appendChild(mk('span','',catOf(d)));if(d.authority)meta.appendChild(mk('span','',d.authority));info.appendChild(meta);
-    var ids=[];if(d.docNo)ids.push('No. '+d.docNo);if(d.issueDate)ids.push('issued '+fmt(d.issueDate));
+    var meta=mk('div','meta');meta.appendChild(mk('span','hb h-'+hk,HOLDERS[hk].short));meta.appendChild(mk('span','',catOf(d)));if(d.authority)meta.appendChild(mk('span','',d.authority));var rt=renewTag(d);if(rt)meta.appendChild(mk('span','rn',rt));info.appendChild(meta);
+    var ids=[];if(d.serial)ids.push('S/N '+d.serial);if(d.docNo)ids.push('No. '+d.docNo);if(d.issueDate)ids.push('issued '+fmt(d.issueDate));
     if(ids.length)info.appendChild(mk('div','sub1',ids.join(' · ')));
     var src=d.link&&https?'On Google Drive':d.file?'On this device only: '+d.file.name+' ('+size(d.file.size)+')':'No file attached';
     info.appendChild(mk('div','sub1',src+(d.expiry?(k==='expired'?' · expired ':' · valid till ')+fmt(d.expiry):'')));
     if(d.details)info.appendChild(mk('div','det',d.details));
     if(d.notes)info.appendChild(mk('div','det nt',d.notes));
-    var p=k==='none'?['p-man','No expiry']:k==='expired'?['p-dead','Expired '+span(-n)+' ago']:k==='soon'?['p-soon',n===0?'Expires today':'Expires in '+plural(n)]:['p-ok','Valid · '+span(n)+' left'];
+    var need=!d.expiry&&!d.docNo&&d.renewal&&d.renewal!=='none';
+    var p=need?['p-soon','Certificate details needed']:k==='none'?['p-man','No expiry']:k==='expired'?['p-dead','Expired '+span(-n)+' ago']:k==='soon'?['p-soon',n===0?'Expires today':'Expires in '+plural(n)]:['p-ok','Valid · '+span(n)+' left'];
     info.appendChild(mk('span','pill '+p[0],p[1]));head.appendChild(info);el.appendChild(head);
     var row=mk('div','row');
     if(d.link&&https){
@@ -509,17 +545,17 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     }else if(d.file){
       row.appendChild(btn('View',function(){openView(d)}));row.appendChild(btn('Download',function(){downloadLocal(d)}));
     }else if(owner){row.appendChild(btn('Add file',function(){startEdit(d.id)}))}
-    if(owner&&(k==='soon'||k==='expired'))row.appendChild(btn('Renew',function(){startRenew(d.id)},'primary'));
+    if(owner&&need)row.appendChild(btn('Add details',function(){startRenew(d.id)},'primary'));
+    else if(owner&&(k==='soon'||k==='expired')&&d.renewal!=='none')row.appendChild(btn('Renew',function(){startRenew(d.id)},'primary'));
     var mb=btn('⋯',function(){openMenu=openMenu===d.id?null:d.id;render()},'more');mb.setAttribute('aria-label','More options');mb.setAttribute('aria-expanded',openMenu===d.id);row.appendChild(mb);
     if(row.children.length)el.appendChild(row);
     if(openMenu===d.id){
       var sub=mk('div','row sub');
-      sub.appendChild(btn('Share',function(){shareDoc(d)}));
-      sub.appendChild(btn('Print',function(){openMenu=null;openSelectionPrint([d],ttl(d))}));
+      var sb=btn('Share',function(){shareDoc(d,sb)});sub.appendChild(sb);
       if(d.link&&https)sub.appendChild(btn('Copy link',function(){copyLink(d.link)}));
       if(owner){
         sub.appendChild(btn('Edit',function(){startEdit(d.id)}));
-        sub.appendChild(btn('Renew',function(){startRenew(d.id)}));
+        if(d.renewal!=='none')sub.appendChild(btn('Renew',function(){startRenew(d.id)}));
         sub.appendChild(btn('Add another unit',function(){addUnit(d)}));
         if(d.file&&tok&&role==='owner'){var u=btn('Upload to Drive',function(){moveToDrive(d,u)});sub.appendChild(u)}
         sub.appendChild(btn(pendingDelete===d.id?'Tap to confirm':'Delete',function(){
@@ -535,7 +571,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
         var hl=mk('div','hist');
         d.history.slice().reverse().forEach(function(h){
           var r=mk('div','hr');r.appendChild(mk('span','',(h.docNo?'No. '+h.docNo:'No number')+(h.issueDate?' · issued '+fmt(h.issueDate):'')+(h.expiry?' · till '+fmt(h.expiry):'')));
-          var hid=driveId(h.link);if(hid&&CFG.clientId&&/^https:/.test(h.link))r.appendChild(btn('View',function(){viewDrive({name:ttl(d)+' (old)'},hid)}));
+          var hid=driveId(h.link);if(hid&&CFG.clientId&&/^https:/.test(h.link)){r.appendChild(btn('View',function(){viewDrive({name:ttl(d)+' (old)'},hid)}));var hs=btn('Share',function(){shareDoc(Object.assign({},d,{link:h.link,docNo:h.docNo,expiry:h.expiry,issueDate:h.issueDate,file:null}),hs)});r.appendChild(hs)}
           hl.appendChild(r);
         });
         el.appendChild(hl);
@@ -548,7 +584,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   function filt(skip){
     var q=st.q.toLowerCase();
     return docs.filter(function(d){
-      if(skip!=='q'&&q&&([ttl(d),catOf(d),HOLDERS[holderOf(d)].label,d.docNo,d.authority,d.details,d.notes,d.file?d.file.name:'',d.expiry?fmt(d.expiry):''].join(' ')).toLowerCase().indexOf(q)<0)return false;
+      if(skip!=='q'&&q&&([ttl(d),catOf(d),HOLDERS[holderOf(d)].label,d.docNo,d.serial,d.authority,d.details,d.notes,d.file?d.file.name:'',d.expiry?fmt(d.expiry):''].join(' ')).toLowerCase().indexOf(q)<0)return false;
       var sv=status(d);
       if(skip!=='status'&&st.status!=='all'){
         if(st.status==='valid'){if(sv!=='valid'&&sv!=='soon')return false}
@@ -570,7 +606,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     return st.sort==='late'?(ax<bx?1:-1):(ax<bx?-1:1);
   }
   function groupKey(d){
-    return st.group==='year'?yearOf(d):st.group==='person'?holderOf(d):st.group==='cat'?catOf(d):st.group==='status'?status(d):'all';
+    return st.group==='year'?yearOf(d):st.group==='person'?holderOf(d):st.group==='cat'?catOf(d):st.group==='unit'?unitOf(d):st.group==='status'?status(d):'all';
   }
   function groupLabel(k){
     return st.group==='year'?(k==='none'?'No expiry (manual)':k):st.group==='person'?HOLDERS[k].label:st.group==='status'?SLABEL[k]:k;
@@ -585,6 +621,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     }
     if(st.group==='person')return HKEYS.indexOf(a)-HKEYS.indexOf(b);
     if(st.group==='status')return SORDER.indexOf(a)-SORDER.indexOf(b);
+    if(st.group==='unit'){if(a==='No machine')return 1;if(b==='No machine')return -1;return a.localeCompare(b,undefined,{numeric:true})}
     return byName(a,b);
   }
   function fillSel(sel,opts,val){sel.innerHTML='';opts.forEach(function(o){var e=mk('option','',o[1]);e.value=o[0];sel.appendChild(e)});sel.value=val}
@@ -632,7 +669,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
       else{
         var nsel=Object.keys(sel).length;
         sm.appendChild(btn('Select all',function(){shown.forEach(function(d){sel[d.id]=1});render()}));
-        if(nsel){sm.appendChild(btn('Share ('+nsel+')',shareSelected,'primary'));sm.appendChild(btn('Print ('+nsel+')',printSelected))}
+        if(nsel){sm.appendChild(btn('Share ('+nsel+')',shareSelected,'primary'))}
         sm.appendChild(btn('Cancel',toggleSelectMode));
       }
     }
@@ -680,13 +717,41 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   /* ---------- add / edit form ---------- */
   function setHolder(k){formHolder=k;[].forEach.call($('hpick').children,function(b){b.setAttribute('aria-pressed',b.dataset.k===k)})}
   function buildHolderPick(){var box=$('hpick');box.innerHTML='';HKEYS.forEach(function(k){var b=btn(HOLDERS[k].short==='Firm'?'Firm (Bahar Service Station)':HOLDERS[k].short==='Joint'?'Joint (both)':HOLDERS[k].label,function(){setHolder(k)},'chip');b.dataset.k=k;box.appendChild(b)});setHolder(formHolder)}
-  function applyValidity(){if(!valMonths||expTouched)return;$('noexp').checked=false;$('exp').disabled=false;$('exp').value=addMonths($('issue').value||iso(new Date()),valMonths)}
+  function applyValidity(){
+    if(!valMonths||expTouched)return;
+    var today=iso(new Date()),base=$('issue').value||today;
+    /* same-number renewal = extension: count from the old expiry while it is still running */
+    if(renewId&&!renewFirst&&formRenewal==='same'){var o=docById(renewId);if(o&&o.expiry&&o.expiry>=today)base=o.expiry}
+    $('noexp').checked=false;$('exp').disabled=false;$('exp').value=addMonths(base,valMonths);
+  }
   function buildQuick(){var box=$('qexp');box.innerHTML='';[['6 months',6],['1 year',12],['2 years',24],['3 years',36],['5 years',60]].forEach(function(p){var b=btn(p[0],function(){valMonths=p[1];expTouched=false;applyValidity();buildQuick()},'chip');b.setAttribute('aria-pressed',valMonths===p[1]);box.appendChild(b)})}
   function buildPresets(){
     var b=$('presets');b.innerHTML='';$('presetBox').hidden=!!editId;
-    [['W&M certificate · 2 years',{name:'W&M certificate',cat:'Licence',unit:'Machine 1',m:24}],['Vehicle insurance · 1 year',{name:'Vehicle insurance',cat:'Insurance',unit:'',m:12}]].forEach(function(x){
-      b.appendChild(btn(x[0],function(){var v=x[1];$('name').value=v.name;$('cat').value=v.cat;catTouched=true;if(v.unit&&!$('unit').value)$('unit').value=v.unit;valMonths=v.m;expTouched=false;applyValidity();catChips();buildQuick()},'chip'));
-    });
+    b.appendChild(btn('MPD machines · 2 certificates each',function(){closeForm();openMpd()},'chip'));
+    b.appendChild(btn('Vehicle insurance · 1 year',function(){$('name').value='Vehicle insurance';$('cat').value='Insurance';catTouched=true;valMonths=12;expTouched=false;formRenewal='new';applyValidity();catChips();buildQuick();buildRenewalPick();updRnw()},'chip'));
+  }
+  /* ---------- renewal: does it renew, and does the certificate number change? ---------- */
+  var RN=[['none','Not renewable','Never renewed, so no Renew button is shown for it.'],['same','Renewable · same number','Renewing only extends the dates. The certificate number stays the same.'],['new','Renewable · new number','Every renewal comes with a new certificate number.']];
+  function buildRenewalPick(){
+    var box=$('rnwPick');box.innerHTML='';
+    RN.forEach(function(r){var b=btn(r[1],function(){setRenewal(r[0])},'chip');b.setAttribute('aria-pressed',formRenewal===r[0]);box.appendChild(b)});
+    var c=RN.filter(function(r){return r[0]===formRenewal})[0];$('rnwHelp').textContent=c?c[2]:'';
+  }
+  function updRnw(){$('rnwBox').hidden=$('noexp').checked||(!!renewId&&!renewAsk)}
+  function renewNote(){
+    var n=$('rnote');if(!renewId){n.hidden=true;return}
+    n.hidden=false;
+    n.textContent=renewFirst?'Enter the certificate number and dates for this unit.':formRenewal==='same'?'Same certificate number: only the dates change. The new expiry is counted from the old one while it is still running. The old dates are kept in history.':formRenewal==='new'?'New certificate: enter its new number and dates. The old certificate is kept in history.':'Choose how this document renews, then enter the new dates.';
+  }
+  function setRenewal(v){
+    formRenewal=v;buildRenewalPick();
+    if(renewId&&!renewFirst){
+      var o=docById(renewId);
+      if(o&&v==='same'&&!$('docno').value)$('docno').value=o.docNo||'';
+      if(o&&v==='new'&&$('docno').value===(o.docNo||''))$('docno').value='';
+      renewNote();
+    }
+    applyValidity();
   }
   function catChips(){
     var box=$('cchips');box.innerHTML='';var cv=$('cat').value.trim().toLowerCase(),sug=suggest($('name').value+' '+fileHint),seen={},list=[];
@@ -703,29 +768,30 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     fileHint=name||'';var base=fileHint.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
     if(!$('name').value.trim()&&base)$('name').value=base;autoCat();
   }
-  function openForm(){buildHolderPick();buildQuick();buildPresets();catChips();$('formModal').classList.add('on');if(!editId)setTimeout(function(){$('name').focus()},60)}
-  function closeForm(){$('formModal').classList.remove('on');editId=null;renewId=null;valMonths=0;expTouched=false;catTouched=false;fileHint='';picked=null;formHolder='firm';$('f').reset();$('f').classList.remove('renew');$('rnote').hidden=true;$('exp').disabled=false;$('chint').textContent='';$('ft').textContent='Add document';$('save').textContent='Add document'}
+  function openForm(){buildHolderPick();buildQuick();buildPresets();catChips();buildRenewalPick();updRnw();$('formModal').classList.add('on');if(!editId)setTimeout(function(){$('name').focus()},60)}
+  function closeForm(){$('formModal').classList.remove('on');editId=null;renewId=null;valMonths=0;expTouched=false;catTouched=false;fileHint='';picked=null;formHolder='firm';$('f').reset();$('f').classList.remove('renew');$('rnote').hidden=true;formRenewal='';renewFirst=false;renewAsk=false;$('serialBox').hidden=false;$('rnwBox').hidden=false;$('exp').disabled=false;$('chint').textContent='';$('ft').textContent='Add document';$('save').textContent='Add document'}
   function startEdit(id){
-    var d=docs.filter(function(x){return x.id===id})[0];if(!d)return;
-    editId=id;catTouched=true;formHolder=holderOf(d);valMonths=d.validity||0;expTouched=true;
-    $('name').value=d.name;$('unit').value=d.unit||'';$('cat').value=d.cat||'';$('link').value=d.link||'';$('docno').value=d.docNo||'';$('issue').value=d.issueDate||'';$('auth').value=d.authority||'';$('det').value=d.details||'';$('notes').value=d.notes||'';
+    var d=docById(id);if(!d)return;
+    editId=id;catTouched=true;formHolder=holderOf(d);valMonths=d.validity||0;expTouched=true;formRenewal=rnwOf(d);
+    $('name').value=d.name;$('unit').value=d.unit||'';$('serial').value=d.serial||'';$('cat').value=d.cat||'';$('link').value=d.link||'';$('docno').value=d.docNo||'';$('issue').value=d.issueDate||'';$('auth').value=d.authority||'';$('det').value=d.details||'';$('notes').value=d.notes||'';
     $('noexp').checked=!d.expiry;$('exp').value=d.expiry||'';$('exp').disabled=!d.expiry;
     $('ft').textContent='Edit document';$('save').textContent='Save changes';openForm();
   }
   function startRenew(id){
-    var d=docs.filter(function(x){return x.id===id})[0];if(!d)return;
+    var d=docById(id);if(!d)return;
     var first=!(d.expiry||d.docNo);
-    editId=id;renewId=id;catTouched=true;formHolder=holderOf(d);expTouched=false;
+    editId=id;renewId=id;renewFirst=first;renewAsk=!rnwOf(d);catTouched=true;formHolder=holderOf(d);expTouched=false;formRenewal=rnwOf(d);
     valMonths=d.validity||(d.issueDate&&d.expiry?monthsBetween(d.issueDate,d.expiry):0);
     $('name').value=d.name;$('unit').value=d.unit||'';$('cat').value=d.cat||'';$('det').value=d.details||'';$('auth').value=d.authority||'';$('notes').value=d.notes||'';
-    $('link').value='';$('docno').value='';$('issue').value='';$('noexp').checked=false;$('exp').disabled=false;$('exp').value='';
-    $('f').classList.add('renew');$('rnote').hidden=false;
-    $('rnote').textContent=first?'Enter the certificate number and dates for this unit.':'Enter the new certificate number and dates. Everything else stays the same, and the old certificate is kept in history.';
-    $('ft').textContent=(first?'Certificate details':'Renew')+' · '+ttl(d);$('save').textContent='Save';openForm();
+    $('serial').value=d.serial||'';$('serialBox').hidden=!first;
+    $('link').value='';$('docno').value=(!first&&formRenewal==='same')?(d.docNo||''):'';$('issue').value=first?'':iso(new Date());$('noexp').checked=false;$('exp').disabled=false;$('exp').value='';
+    $('f').classList.add('renew');renewNote();
+    $('ft').textContent=(first?'Certificate details':'Renew')+' · '+ttl(d);$('save').textContent='Save';
+    applyValidity();openForm();
   }
   function addUnit(d){
     if(!d.unit)d.unit='Machine 1';
-    var c={id:Date.now(),name:d.name,unit:nextUnit(d.unit),holder:d.holder,cat:d.cat,authority:d.authority||'',details:d.details||'',notes:'',validity:d.validity||0,link:'',expiry:null,docNo:'',issueDate:''};
+    var c={id:Date.now(),name:d.name,unit:nextUnit(d.unit),serial:'',holder:d.holder,cat:d.cat,authority:d.authority||'',details:d.details||'',notes:'',validity:d.validity||0,renewal:rnwOf(d)||'',link:'',expiry:null,docNo:'',issueDate:''};
     docs.push(c);openMenu=null;save();render();startRenew(c.id);
   }
   function startAdd(){closeForm();if(st.hold!=='all')formHolder=st.hold;openForm()}
@@ -735,20 +801,25 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   $('viewModal').onclick=function(e){if(e.target===this)closeView()};
   $('vclose').onclick=closeView;
   $('vdl').onclick=function(){if(curBlob)saveBlob(curBlob,curName)};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('repModal').classList.remove('on');closeView();closeForm();closeSet();closeLogout()}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('repModal').classList.remove('on');closeView();closeForm();closeSet();closeLogout();closeMpd();closeShare()}});
   $('issue').onchange=applyValidity;$('exp').oninput=function(){expTouched=true};
-  $('noexp').onchange=function(){$('exp').disabled=this.checked;if(this.checked)$('exp').value=''};
+  $('noexp').onchange=function(){$('exp').disabled=this.checked;if(this.checked)$('exp').value='';updRnw()};
   $('name').oninput=autoCat;
   $('cat').oninput=function(){catTouched=true;$('chint').textContent='';catChips()};
   $('file').onchange=function(){var f=this.files[0];if(f)fillFromFile(f.name)};
 
   $('f').onsubmit=function(ev){
     ev.preventDefault();
-    var noexp=$('noexp').checked,exp=$('exp').value,o=renewId?docs.filter(function(x){return x.id===renewId})[0]:null;
+    var noexp=$('noexp').checked,exp=$('exp').value,o=renewId?docById(renewId):null,docno=$('docno').value.trim();
     if(!noexp&&!exp){$('exp').focus();msg('Set an expiry date, or tick “No expiry”.');return}
+    if(!noexp&&!formRenewal){$('rnwBox').scrollIntoView({block:'center'});msg('Choose whether this document renews, and whether its number stays the same.');return}
     if(o&&o.expiry&&exp&&exp<=o.expiry){msg('The new expiry must be later than the old one ('+fmt(o.expiry)+').');return}
+    if(o&&!renewFirst&&formRenewal==='new'){
+      if(!docno){$('docno').focus();msg('Enter the new certificate number.');return}
+      if(o.docNo&&docno===o.docNo){$('docno').focus();msg('That is the old certificate number. Enter the new one, or choose “same number” above.');return}
+    }
     var name=$('name').value.trim(),c=$('cat').value.trim()||suggest(name+' '+fileHint)||'Other';
-    var rec={name:name,unit:$('unit').value.trim(),holder:formHolder,cat:c,docNo:$('docno').value.trim(),issueDate:$('issue').value||'',authority:$('auth').value.trim(),details:$('det').value.trim(),notes:$('notes').value.trim(),validity:valMonths||0,link:$('link').value.trim(),expiry:noexp?null:exp};
+    var rec={name:name,unit:$('unit').value.trim(),serial:$('serial').value.trim(),holder:formHolder,cat:c,docNo:docno,issueDate:$('issue').value||'',authority:$('auth').value.trim(),details:$('det').value.trim(),notes:$('notes').value.trim(),validity:valMonths||0,renewal:noexp?'none':formRenewal,link:$('link').value.trim(),expiry:noexp?null:exp};
     var did=driveId(rec.link);rec.drive=picked&&picked.url===rec.link?{id:picked.id,mime:picked.mimeType,name:picked.name}:did?{id:did,mime:'',name:''}:null;
     var fl=$('file').files[0],id=editId;
     if(o){
@@ -884,9 +955,9 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     var sf=(forced||status(rec))==='expired'?'Expired':'Active';
     return ensureFolder(HOLDERS[holderOf(rec)].folder,folderId).then(function(h){return ensureFolder(sf,h)}).then(function(f){return ensureFolder(rec.cat||'Other',f)});
   }
-  function fileLabel(m){var a=[m.name];if(m.unit)a.push(m.unit);if(m.docNo)a.push('No '+m.docNo);if(m.expiry)a.push('till '+m.expiry);return cleanName(a.join(' - '))}
+  function fileLabel(m){var a=[m.name];if(m.unit)a.push(m.unit);if(m.serial)a.push('SN '+m.serial);if(m.docNo)a.push('No '+m.docNo);if(m.expiry)a.push('till '+m.expiry);return cleanName(a.join(' - '))}
   function organiseFile(fid,m,forced){
-    var sig=[fid,holderOf(m),m.cat,forced||status(m),m.name,m.unit,m.docNo,m.expiry].join('|');
+    var sig=[fid,holderOf(m),m.cat,forced||status(m),m.name,m.unit,m.docNo,m.expiry].join('|')+(m.serial?'|'+m.serial:'');
     if(CACHE.org[fid]===sig)return Promise.resolve(true);
     var ok=true;
     return shareWithViewer(fid).then(function(s){ok=s;return targetFolder(m,forced)}).then(function(t){
@@ -915,7 +986,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   function calBody(d){
     var tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'Asia/Kolkata';
     return {id:'bsdoc'+d.id,status:'confirmed',summary:'Document expires: '+ttl(d),
-      description:HOLDERS[holderOf(d)].label+(d.docNo?'\nNo. '+d.docNo:'')+(d.authority?'\n'+d.authority:'')+'\nOpen the Documents app to renew.',
+      description:HOLDERS[holderOf(d)].label+(d.serial?'\nS/N '+d.serial:'')+(d.docNo?'\nNo. '+d.docNo:'')+(d.authority?'\n'+d.authority:'')+'\nOpen the Documents app to renew.',
       start:{dateTime:d.expiry+'T09:00:00',timeZone:tz},end:{dateTime:d.expiry+'T09:30:00',timeZone:tz},
       reminders:{useDefault:false,overrides:[{method:'popup',minutes:40320},{method:'popup',minutes:10080},{method:'email',minutes:10080},{method:'popup',minutes:1440},{method:'popup',minutes:0}]}};
   }
@@ -971,116 +1042,197 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   }
 
 
-  /* ---------- select mode: bulk share / print ---------- */
+  /* ---------- MPD machines: two certificates per machine ---------- */
+  function mpdLabels(){
+    var a=$('mc1').value.trim()||'Certificate 1',b=$('mc2').value.trim()||'Certificate 2';
+    [].forEach.call($('mrows').children,function(r,i){r.querySelector('b').textContent='Machine '+(i+1);r.querySelector('.l1').textContent=a+' · no.';r.querySelector('.l2').textContent=b+' · no.'});
+    var iss=$('mIssue').value||iso(new Date());
+    $('mExp').textContent=a+' expires '+fmt(addMonths(iss,+$('mv1').value))+'. '+b+' expires '+fmt(addMonths(iss,+$('mv2').value))+'.';
+  }
+  function mpdAddRow(){
+    var n=$('mrows').children.length+1,r=mk('div','mrow');
+    r.innerHTML='<div class="mrh"><b>Machine</b><button type="button" class="ghost mdel">Remove</button></div>'
+      +'<div class="two"><label>Machine name<input class="mm" autocomplete="off"></label><label>Serial no.<input class="ms" autocomplete="off"></label></div>'
+      +'<div class="two"><label><span class="l1"></span><input class="m1" autocomplete="off"></label><label><span class="l2"></span><input class="m2" autocomplete="off"></label></div>';
+    r.querySelector('.mm').value='Machine '+n;
+    r.querySelector('.mdel').onclick=function(){if($('mrows').children.length>1){r.remove();mpdLabels()}else msg('Keep at least one machine.')};
+    $('mrows').appendChild(r);mpdLabels();return r;
+  }
+  function openMpd(){
+    $('mc1').value='W&M certificate 1';$('mc2').value='W&M certificate 2';$('mr1').value='new';$('mr2').value='new';$('mv1').value='24';$('mv2').value='24';
+    $('mIssue').value=iso(new Date());$('mAuth').value='';$('mrows').innerHTML='';
+    var r=mpdAddRow();$('mpdModal').classList.add('on');setTimeout(function(){r.querySelector('.ms').focus()},60);
+  }
+  function closeMpd(){$('mpdModal').classList.remove('on')}
+  ['mc1','mc2','mIssue','mv1','mv2'].forEach(function(id){$(id).oninput=$(id).onchange=mpdLabels});
+  $('mAdd').onclick=function(){var r=mpdAddRow();r.querySelector('.ms').focus()};
+  $('mCancel').onclick=closeMpd;
+  $('mpdModal').onclick=function(e){if(e.target===this)closeMpd()};
+  $('mf').onsubmit=function(e){
+    e.preventDefault();
+    var n1=$('mc1').value.trim(),n2=$('mc2').value.trim(),iss=$('mIssue').value||iso(new Date()),auth=$('mAuth').value.trim();
+    if(!n1||!n2){msg('Give both certificates a name.');return}
+    if(n1.toLowerCase()===n2.toLowerCase()){msg('The two certificates need different names.');return}
+    var rows=[].slice.call($('mrows').children),seen={},out=[],t=Date.now(),k=0,err='';
+    rows.forEach(function(r,i){
+      var unit=r.querySelector('.mm').value.trim()||'Machine '+(i+1),sn=r.querySelector('.ms').value.trim(),key=sn.toLowerCase();
+      if(sn){
+        if(seen[key])err='Serial no. '+sn+' is entered twice.';
+        seen[key]=1;
+        if(docs.some(function(d){return d.serial&&d.serial.toLowerCase()===key&&(d.name===n1||d.name===n2)}))err=err||'A certificate for serial no. '+sn+' already exists.';
+      }
+      [[n1,'.m1','mr1','mv1'],[n2,'.m2','mr2','mv2']].forEach(function(c){
+        var v=+$(c[3]).value;
+        out.push({id:t+(k++),name:c[0],unit:unit,serial:sn,holder:'firm',cat:'Licence',authority:auth,details:'',notes:'',validity:v,renewal:$(c[2]).value,link:'',docNo:r.querySelector(c[1]).value.trim(),issueDate:iss,expiry:addMonths(iss,v)});
+      });
+    });
+    if(err){msg(err);return}
+    docs=docs.concat(out);closeMpd();save();render();runSync();
+    msg('Added '+rows.length+(rows.length===1?' machine':' machines')+' with '+out.length+' certificates. Use “Add file” on each card to attach the certificate.');
+  };
+
+  /* ---------- sharing: always the real file, through the phone’s share sheet ---------- */
   function toggleSel(id){if(sel[id])delete sel[id];else sel[id]=1;render()}
   function toggleSelectMode(){selMode=!selMode;if(!selMode)sel={};openMenu=null;render()}
   function selectedDocs(){return docs.filter(function(d){return sel[d.id]})}
-  function docLine(d){return '• '+ttl(d)+(d.docNo?' (No. '+d.docNo+')':'')+' - '+(d.expiry?(status(d)==='expired'?'EXPIRED ':'valid till ')+fmt(d.expiry):'no expiry')+(d.link&&/^https:\/\//.test(d.link)?' - '+d.link:'')}
-  function selText(list){
-    var L=['Bahar Service Station · documents ('+fmt(iso(new Date()))+')'];
-    list.slice().sort(byExp).forEach(function(d){L.push(docLine(d))});
-    return L.join('\n');
-  }
-  function shareSelected(){
-    var list=selectedDocs();if(!list.length){msg('Select at least one document first.');return}
-    var t=selText(list);
-    if(navigator.share)navigator.share({title:'Documents',text:t}).catch(function(){});
-    else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
-  }
-  function printSelected(){
-    var list=selectedDocs();if(!list.length){msg('Select at least one document first.');return}
-    openSelectionPrint(list,'Selected documents');
-  }
   function copyLink(url){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){msg('Link copied.')},function(){msg('Could not copy the link.')});
     else msg('Copying is not supported in this browser.');
   }
-  /* share a single document: its Drive link, its locally-stored file, or just its details as text */
-  function shareDoc(d){
-    var t=ttl(d)+(d.docNo?' (No. '+d.docNo+')':'')+' - '+(d.expiry?(status(d)==='expired'?'EXPIRED ':'valid till ')+fmt(d.expiry):'no expiry'),https=/^https:\/\//.test(d.link||'');
-    function textShare(extra){
-      var full=t+(extra?' - '+extra:'');
-      if(navigator.share)navigator.share({title:ttl(d),text:full}).catch(function(){});
-      else window.open('https://wa.me/?text='+encodeURIComponent(full),'_blank');
+  function extOf(n){var m=/\.([A-Za-z0-9]{1,5})$/.exec(n||'');return m?m[1].toLowerCase():''}
+  function extOfType(t){return {'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[t]||''}
+  function hasFile(d){return (/^https:\/\//.test(d.link||'')&&!!driveId(d.link)&&!!CFG.clientId)||!!d.file}
+  /* the document's real file (PDF or image) as a File: from Drive, or from this device's store */
+  function docFile(d){
+    var id=driveId(d.link);
+    if(/^https:\/\//.test(d.link||'')&&id&&CFG.clientId){
+      return fetchDrive(id,d.name).then(function(r){
+        var type=r.type;if(!type||type==='application/octet-stream')type=guessType(r.name)||'application/pdf';
+        return new File([r.blob],fileLabel(d)+'.'+(extOf(r.name)||extOfType(type)||'pdf'),{type:type});
+      });
     }
-    if(https){
-      if(navigator.share)navigator.share({title:ttl(d),text:t,url:d.link}).catch(function(){});
-      else textShare(d.link);
-      return;
+    if(d.file)return idbGet(d.id).then(function(b){
+      if(!b)return null;
+      var type=d.file.type||guessType(d.file.name)||b.type||'application/pdf';
+      return new File([b],fileLabel(d)+'.'+(extOf(d.file.name)||extOfType(type)||'pdf'),{type:type});
+    });
+    return Promise.resolve(null);
+  }
+  function closeShare(){$('shareModal').classList.remove('on')}
+  /* some browsers only allow sharing straight after a tap; if the file took too long to fetch, ask for one more tap */
+  function readySheet(files,title){
+    $('shMsg').textContent=files.length===1?'“'+files[0].name+'” is ready.':files.length+' files are ready.';
+    $('shGo').onclick=function(){
+      navigator.share({files:files,title:title}).then(closeShare,function(e){closeShare();if(!e||e.name!=='AbortError')msg('Could not open the share menu. Use Download on the card instead.')});
+    };
+    $('shareModal').classList.add('on');
+  }
+  function shareFiles(files,title){
+    if(!files.length)return Promise.resolve();
+    var data={files:files,title:title};
+    if(!(navigator.share&&navigator.canShare&&navigator.canShare(data))){
+      files.forEach(function(f,i){setTimeout(function(){saveBlob(f,f.name)},i*500)});
+      msg('This browser can’t open a share menu for files, so the '+(files.length===1?'file was':'files were')+' downloaded instead. Open it from your downloads to share or print.');
+      return Promise.resolve();
     }
-    if(d.file){
-      idbGet(d.id).then(function(b){
-        if(b){
-          try{
-            var f=new File([b],d.file.name,{type:d.file.type});
-            if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({title:ttl(d),text:t,files:[f]}).catch(function(){});
-          }catch(e){}
-        }
-        textShare();
-      }).catch(function(){textShare()});
-      return;
-    }
-    textShare();
+    return navigator.share(data).catch(function(e){
+      if(e&&e.name==='AbortError')return;
+      if(e&&e.name==='NotAllowedError'){readySheet(files,title);return}
+      msg('Could not open the share menu.');
+    });
+  }
+  function failMsg(e){return e&&/^\d{3}$/.test(e.message||'')?driveErr(e):'Could not get the file.'}
+  function shareDoc(d,b){
+    if(!hasFile(d)){msg(/^https:\/\//.test(d.link||'')&&!CFG.clientId?'Sign in with Google to share Drive files.':'No file is attached to this document yet.');return}
+    var label=b?b.textContent:'';
+    if(b){b.disabled=true;b.textContent='Preparing…'}
+    msg('Preparing the file…');
+    docFile(d).then(function(f){
+      if(!f){msg('This file is not stored in this browser.');return}
+      msg('');return shareFiles([f],ttl(d));
+    }).catch(function(e){msg(failMsg(e))}).then(function(){if(b){b.disabled=false;b.textContent=label}});
+  }
+  function shareSelected(){
+    var list=selectedDocs();if(!list.length){msg('Select at least one document first.');return}
+    var withFile=list.filter(hasFile);
+    if(!withFile.length){msg('None of the selected documents has a file attached.');return}
+    var files=[],failed=0,chain=Promise.resolve();
+    msg('Preparing '+withFile.length+(withFile.length===1?' file…':' files…'));
+    withFile.forEach(function(d){chain=chain.then(function(){return docFile(d)}).then(function(f){if(f)files.push(f);else failed++},function(){failed++})});
+    chain.then(function(){
+      var skipped=list.length-files.length;
+      if(!files.length){msg('Could not get any of the files.');return}
+      msg(skipped?skipped+(skipped===1?' document was':' documents were')+' left out (no file or could not be fetched).':'');
+      return shareFiles(files,'Documents');
+    });
   }
 
-  /* ---------- report: print / share per person ---------- */
+  /* ---------- report: PDF per person, shared as a file ---------- */
   function byExp(a,b){var x=a.expiry||'9999',y=b.expiry||'9999';return x===y?ttl(a).localeCompare(ttl(b)):(x<y?-1:1)}
   function repRows(k){
     var h=$('rhold').value,s=$('rstat').value;
     return docs.filter(function(d){var x=status(d);return holderOf(d)===k&&(h==='all'||h===k)&&(s==='all'||(s==='active'?x!=='expired':x===s))}).sort(byExp);
   }
   function stText(d){var x=status(d);return x==='expired'?'Expired':x==='soon'?'Expiring soon':x==='none'?'No expiry':'Valid'}
+  var RCOLS=['Document','S/N','No.','Issued','Valid till','Status'];
+  function repCells(d){return [ttl(d),d.serial||'-',d.docNo||'-',d.issueDate?fmt(d.issueDate):'-',d.expiry?fmt(d.expiry):'-',stText(d)]}
   function renderReport(){
     var b=$('rbody');b.innerHTML='';var today=fmt(iso(new Date())),any=false;
     b.appendChild(mk('h2','','Bahar Service Station · Documents'));b.appendChild(mk('p','','As of '+today));
     HKEYS.forEach(function(k){
       var rs=repRows(k);if(!rs.length)return;any=true;
       b.appendChild(mk('h3','',HOLDERS[k].label));
-      var t=mk('table','rt'),hd=mk('tr');['Document','No.','Issued','Valid till','Status'].forEach(function(x){hd.appendChild(mk('th','',x))});t.appendChild(hd);
+      var wrap=mk('div','');wrap.style.overflowX='auto';
+      var t=mk('table','rt'),hd=mk('tr');RCOLS.forEach(function(x){hd.appendChild(mk('th','',x))});t.appendChild(hd);
       rs.forEach(function(d){var tr=mk('tr'),x=status(d);
-        tr.appendChild(mk('td','',ttl(d)));tr.appendChild(mk('td','',d.docNo||'-'));tr.appendChild(mk('td','',d.issueDate?fmt(d.issueDate):'-'));tr.appendChild(mk('td','',d.expiry?fmt(d.expiry):'-'));
-        tr.appendChild(mk('td',x==='expired'?'x':x==='soon'?'w':'',stText(d)));t.appendChild(tr)});
-      b.appendChild(t);
+        repCells(d).forEach(function(c,i){tr.appendChild(mk('td',i===5?(x==='expired'?'x':x==='soon'?'w':''):'',c))});t.appendChild(tr)});
+      wrap.appendChild(t);b.appendChild(wrap);
     });
     if(!any)b.appendChild(mk('p','','No documents match.'));
   }
-  function repText(){
-    var L=['Bahar Service Station · documents ('+fmt(iso(new Date()))+')'];
-    HKEYS.forEach(function(k){var rs=repRows(k);if(!rs.length)return;L.push('','*'+HOLDERS[k].label+'*');
-      rs.forEach(function(d){L.push('• '+ttl(d)+(d.docNo?' (No. '+d.docNo+')':'')+' - '+(d.expiry?(status(d)==='expired'?'EXPIRED ':'valid till ')+fmt(d.expiry):'no expiry'))})});
-    return L.join('\n');
+  var pdfGenP=null;
+  function pdfGen(){
+    if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API&&window.jspdf.jsPDF.API.autoTable)return Promise.resolve();
+    if(!pdfGenP)pdfGenP=loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(function(){return loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js')});
+    return pdfGenP.catch(function(e){pdfGenP=null;throw e});
+  }
+  function pdfSafe(t){return String(t).replace(/[’‘]/g,"'").replace(/[–—]/g,'-').replace(/[^\x20-\x7E\xA0-\xFF]/g,'?')}
+  function reportPdf(){
+    return pdfGen().then(function(){
+      var J=window.jspdf.jsPDF,doc=new J({unit:'pt',format:'a4'}),y=48,any=false;
+      doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(20);doc.text('Bahar Service Station - Documents',40,y);
+      doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(110);doc.text('As of '+fmt(iso(new Date())),40,y+16);
+      y+=40;
+      HKEYS.forEach(function(k){
+        var rs=repRows(k);if(!rs.length)return;any=true;
+        if(y>740){doc.addPage();y=48}
+        doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(20);doc.text(pdfSafe(HOLDERS[k].label),40,y);
+        doc.autoTable({startY:y+6,head:[RCOLS],body:rs.map(function(d){return repCells(d).map(pdfSafe)}),margin:{left:40,right:40},theme:'grid',
+          styles:{fontSize:8.5,cellPadding:4,overflow:'linebreak'},headStyles:{fillColor:[27,122,90],textColor:255},
+          columnStyles:{0:{cellWidth:165},1:{cellWidth:70},2:{cellWidth:75},3:{cellWidth:70},4:{cellWidth:70},5:{cellWidth:65}},
+          didParseCell:function(h){if(h.section==='body'&&h.column.index===5){var v=h.cell.raw;if(v==='Expired'){h.cell.styles.textColor=[179,54,44];h.cell.styles.fontStyle='bold'}else if(v==='Expiring soon'){h.cell.styles.textColor=[178,95,0];h.cell.styles.fontStyle='bold'}}}});
+        y=doc.lastAutoTable.finalY+26;
+      });
+      if(!any){doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('No documents match.',40,y)}
+      return doc.output('blob');
+    });
   }
   function openReport(){
-    repMode='full';$('rctl').hidden=false;$('rtitle').textContent='Report';
     var h=$('rhold');fillSel(h,[['all','Everyone']].concat(HKEYS.map(function(k){return [k,HOLDERS[k].label]})),st.hold);
-    $('rstat').value='all';renderReport();$('repModal').classList.add('on');
-  }
-  /* print (or share) a fixed list of documents, e.g. a selection or a single document, reusing the report modal */
-  function renderSelectionReport(list,title){
-    var b=$('rbody');b.innerHTML='';var today=fmt(iso(new Date()));
-    b.appendChild(mk('h2','','Bahar Service Station · '+title));b.appendChild(mk('p','','As of '+today));
-    if(!list.length){b.appendChild(mk('p','','No documents selected.'));return}
-    var t=mk('table','rt'),hd=mk('tr');['Document','Person','No.','Issued','Valid till','Status'].forEach(function(x){hd.appendChild(mk('th','',x))});t.appendChild(hd);
-    list.slice().sort(byExp).forEach(function(d){var tr=mk('tr'),x=status(d);
-      tr.appendChild(mk('td','',ttl(d)));tr.appendChild(mk('td','',HOLDERS[holderOf(d)].short));tr.appendChild(mk('td','',d.docNo||'-'));tr.appendChild(mk('td','',d.issueDate?fmt(d.issueDate):'-'));tr.appendChild(mk('td','',d.expiry?fmt(d.expiry):'-'));
-      tr.appendChild(mk('td',x==='expired'?'x':x==='soon'?'w':'',stText(d)));t.appendChild(tr)});
-    b.appendChild(t);
-  }
-  function openSelectionPrint(list,title){
-    repMode='selection';repSelDocs=list;$('rctl').hidden=true;$('rtitle').textContent=title;
-    renderSelectionReport(list,title);$('repModal').classList.add('on');
+    $('rstat').value='all';renderReport();$('repModal').classList.add('on');pdfGen().catch(function(){});
   }
   $('repBtn').onclick=openReport;
   $('rhold').onchange=$('rstat').onchange=renderReport;
   $('rclose').onclick=function(){$('repModal').classList.remove('on')};
   $('repModal').onclick=function(e){if(e.target===this)this.classList.remove('on')};
-  $('rprint').onclick=function(){document.body.classList.add('printing');window.print();setTimeout(function(){document.body.classList.remove('printing')},500)};
-  window.addEventListener('afterprint',function(){document.body.classList.remove('printing')});
   $('rshare').onclick=function(){
-    var t=repMode==='selection'?selText(repSelDocs):repText();
-    if(navigator.share)navigator.share({title:'Documents',text:t}).catch(function(){});
-    else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+    var b=this,label=b.textContent;b.disabled=true;b.textContent='Preparing…';
+    reportPdf().then(function(blob){return shareFiles([new File([blob],'Bahar Service Station documents '+iso(new Date())+'.pdf',{type:'application/pdf'})],'Documents')})
+      .catch(function(){msg('Could not create the PDF. Check your connection and try again.')})
+      .then(function(){b.disabled=false;b.textContent=label});
   };
+  $('shCancel').onclick=closeShare;
+  $('shareModal').onclick=function(e){if(e.target===this)closeShare()};
 
   /* ---------- setup sheet (fallback when env values are not deployed) ---------- */
   function openSet(){$('calChk').checked=calOn;$('cid').value=CFG.clientId||'';$('akey').value=CFG.apiKey||'';$('appid').value=CFG.appId||'';$('setModal').classList.add('on')}
