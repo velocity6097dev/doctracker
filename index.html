@@ -70,7 +70,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);bo
 .fgrp{grid-column:1/-1;min-width:0}
 .fgrp .chips{flex-wrap:wrap;overflow:visible;padding:6px 0 0}
 .fl{font-size:13px;font-weight:500;color:var(--muted)}
-.sum{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:10px 2px 2px;min-height:40px}
+.sum{display:flex;flex-wrap:wrap;row-gap:6px;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:10px 2px 2px;min-height:40px}
 .sum button{min-height:34px;font-size:13px;padding:0 12px;border-radius:99px}
 .alert{width:100%;justify-content:space-between;text-align:left;background:var(--s-bg);color:var(--s);border:0;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:500;margin-top:8px}
 .alert b{font-weight:600}
@@ -89,6 +89,9 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);bo
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow);min-width:0}
 .ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
 .tile{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font:700 18px "Bricolage Grotesque",sans-serif}
+.tile.seltile{border:2px solid var(--line);background:var(--surface);color:transparent;padding:0}
+.tile.seltile.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.tile.seltile svg{width:22px;height:22px;stroke-width:3}
 .c-valid .tile{background:var(--a-bg);color:var(--a)}.c-soon .tile{background:var(--s-bg);color:var(--s)}.c-expired .tile{background:var(--d-bg);color:var(--d)}.c-none .tile{background:var(--m-bg);color:var(--m)}
 .info{min-width:0}
 .info b{display:block;font-weight:600;overflow-wrap:anywhere}
@@ -197,6 +200,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
       <button id="repBtn" type="button" aria-label="Print or share report" title="Print or share report"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></button>
       <button id="refBtn" type="button" aria-label="Refresh" title="Refresh" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button>
       <button id="drvBtn" type="button"><i class="dot"></i><span id="drvTxt">Connect</span></button>
+      <button id="logoutBtn" type="button" aria-label="Sign out" title="Sign out" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
       <button id="setBtn" type="button" aria-label="Setup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="t">Setup</span></button>
       <button class="primary" id="addBtn" type="button">+ Add document</button>
     </div>
@@ -263,7 +267,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
 
 <div class="modal" id="repModal" role="dialog" aria-modal="true" aria-labelledby="rtitle">
   <div class="sheet wide"><div class="vtop noprint"><b id="rtitle">Report</b><div class="vb"><button class="primary" type="button" id="rprint">Print / PDF</button><button type="button" id="rshare">Share</button><button type="button" id="rclose">Close</button></div></div>
-    <div class="rctl noprint"><select id="rhold" aria-label="Person"></select><select id="rstat" aria-label="Status"><option value="all">All documents</option><option value="active">Not expired</option><option value="soon">Expiring soon</option><option value="expired">Expired</option></select></div>
+    <div class="rctl noprint" id="rctl"><select id="rhold" aria-label="Person"></select><select id="rstat" aria-label="Status"><option value="all">All documents</option><option value="active">Not expired</option><option value="soon">Expiring soon</option><option value="expired">Expired</option></select></div>
     <div class="vbody rbody" id="rbody"></div></div>
 </div>
 
@@ -279,6 +283,15 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
       <p class="help">These normally come from the deployment’s environment variables. Values saved here apply to this browser only and override them.</p>
       <div class="acts stick"><button type="button" id="scancel">Cancel</button><button class="primary" type="submit">Save</button></div>
     </form>
+  </div>
+</div>
+
+<div class="modal" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="lot">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 id="lot">Sign out?</h2>
+    <p class="help" id="lotMsg">You'll need to sign in again to see or edit documents.</p>
+    <div class="acts stick"><button type="button" id="logoutCancel">Cancel</button><button class="primary" type="button" id="logoutConfirm" style="background:var(--d);border-color:var(--d)">Sign out</button></div>
   </div>
 </div>
 
@@ -311,8 +324,9 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     ['Legal',/court|\bcase\b|affidavit|notice|legal|\bwill\b/]
   ];
 
-  var KEY='doc-tracker-v1',UIKEY='doc-tracker-ui',docs=[],editId=null,pendingDelete=null,openMenu=null;
+  var KEY='doc-tracker-v1',UIKEY='doc-tracker-ui',SESSKEY='doc-tracker-session',docs=[],editId=null,pendingDelete=null,openMenu=null;
   var st={q:'',status:'all',hold:'all',cat:'All',year:'All',group:'year',sort:'soon'},collapsed={};
+  var selMode=false,sel={},repMode='full',repSelDocs=[];
   var cur=null,dbp=null,toastT=null,catTouched=false,formHolder='firm',fileHint='';
   var vseq=0,curBlob=null,curName='',lastSync=0,renewId=null,valMonths=0,expTouched=false,histOpen=null,calBlocked=false,syncBusy=false,syncAgain=false,CACHE={sh:{},org:{},cal:{}};
   var calOn=true;try{calOn=localStorage.getItem('doc-tracker-calon')!=='0'}catch(e){}
@@ -466,7 +480,13 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
 
   function card(d){
     var k=status(d),el=mk('div','card c-'+k),n=d.expiry?daysLeft(d.expiry):0,id=driveId(d.link),https=/^https:\/\//.test(d.link||''),hk=holderOf(d),owner=role!=='viewer',nh=(d.history||[]).length;
-    var head=mk('div','ch');head.appendChild(mk('div','tile',(d.name.trim()[0]||'?').toUpperCase()));
+    var head=mk('div','ch');
+    if(selMode){
+      var isSel=!!sel[d.id],cb=btn('',function(){toggleSel(d.id)},'tile seltile'+(isSel?' on':''));
+      cb.setAttribute('aria-pressed',isSel);cb.setAttribute('aria-label',isSel?'Selected, tap to deselect':'Tap to select');
+      cb.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+      head.appendChild(cb);
+    }else head.appendChild(mk('div','tile',(d.name.trim()[0]||'?').toUpperCase()));
     var info=mk('div','info'),nb=mk('b','',d.name);if(d.unit)nb.appendChild(mk('span','unit',d.unit));info.appendChild(nb);
     var meta=mk('div','meta');meta.appendChild(mk('span','hb h-'+hk,HOLDERS[hk].short));meta.appendChild(mk('span','',catOf(d)));if(d.authority)meta.appendChild(mk('span','',d.authority));info.appendChild(meta);
     var ids=[];if(d.docNo)ids.push('No. '+d.docNo);if(d.issueDate)ids.push('issued '+fmt(d.issueDate));
@@ -490,18 +510,23 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
       row.appendChild(btn('View',function(){openView(d)}));row.appendChild(btn('Download',function(){downloadLocal(d)}));
     }else if(owner){row.appendChild(btn('Add file',function(){startEdit(d.id)}))}
     if(owner&&(k==='soon'||k==='expired'))row.appendChild(btn('Renew',function(){startRenew(d.id)},'primary'));
-    if(owner){var mb=btn('⋯',function(){openMenu=openMenu===d.id?null:d.id;render()},'more');mb.setAttribute('aria-label','More options');mb.setAttribute('aria-expanded',openMenu===d.id);row.appendChild(mb)}
+    var mb=btn('⋯',function(){openMenu=openMenu===d.id?null:d.id;render()},'more');mb.setAttribute('aria-label','More options');mb.setAttribute('aria-expanded',openMenu===d.id);row.appendChild(mb);
     if(row.children.length)el.appendChild(row);
-    if(owner&&openMenu===d.id){
+    if(openMenu===d.id){
       var sub=mk('div','row sub');
-      sub.appendChild(btn('Edit',function(){startEdit(d.id)}));
-      sub.appendChild(btn('Renew',function(){startRenew(d.id)}));
-      sub.appendChild(btn('Add another unit',function(){addUnit(d)}));
-      if(d.file&&tok&&role==='owner'){var u=btn('Upload to Drive',function(){moveToDrive(d,u)});sub.appendChild(u)}
-      sub.appendChild(btn(pendingDelete===d.id?'Tap to confirm':'Delete',function(){
-        if(pendingDelete===d.id){docs=docs.filter(function(y){return y.id!==d.id});idbDel(d.id);pendingDelete=null;openMenu=null;save();runSync()}else{pendingDelete=d.id}
-        render();
-      }));
+      sub.appendChild(btn('Share',function(){shareDoc(d)}));
+      sub.appendChild(btn('Print',function(){openMenu=null;openSelectionPrint([d],ttl(d))}));
+      if(d.link&&https)sub.appendChild(btn('Copy link',function(){copyLink(d.link)}));
+      if(owner){
+        sub.appendChild(btn('Edit',function(){startEdit(d.id)}));
+        sub.appendChild(btn('Renew',function(){startRenew(d.id)}));
+        sub.appendChild(btn('Add another unit',function(){addUnit(d)}));
+        if(d.file&&tok&&role==='owner'){var u=btn('Upload to Drive',function(){moveToDrive(d,u)});sub.appendChild(u)}
+        sub.appendChild(btn(pendingDelete===d.id?'Tap to confirm':'Delete',function(){
+          if(pendingDelete===d.id){docs=docs.filter(function(y){return y.id!==d.id});idbDel(d.id);pendingDelete=null;openMenu=null;save();runSync()}else{pendingDelete=d.id}
+          render();
+        }));
+      }
       el.appendChild(sub);
     }
     if(nh){
@@ -602,6 +627,15 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     var sm=$('sum');sm.innerHTML='';
     sm.appendChild(mk('span','',shown.length===docs.length?docs.length+(docs.length===1?' document':' documents'):'Showing '+shown.length+' of '+docs.length));
     if(anyFilter())sm.appendChild(btn('Clear filters',resetFilters));
+    if(docs.length){
+      if(!selMode)sm.appendChild(btn('Select',toggleSelectMode));
+      else{
+        var nsel=Object.keys(sel).length;
+        sm.appendChild(btn('Select all',function(){shown.forEach(function(d){sel[d.id]=1});render()}));
+        if(nsel){sm.appendChild(btn('Share ('+nsel+')',shareSelected,'primary'));sm.appendChild(btn('Print ('+nsel+')',printSelected))}
+        sm.appendChild(btn('Cancel',toggleSelectMode));
+      }
+    }
 
     /* list */
     var box=$('list');box.innerHTML='';
@@ -701,7 +735,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   $('viewModal').onclick=function(e){if(e.target===this)closeView()};
   $('vclose').onclick=closeView;
   $('vdl').onclick=function(){if(curBlob)saveBlob(curBlob,curName)};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('repModal').classList.remove('on');closeView();closeForm();closeSet()}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('repModal').classList.remove('on');closeView();closeForm();closeSet();closeLogout()}});
   $('issue').onchange=applyValidity;$('exp').oninput=function(){expTouched=true};
   $('noexp').onchange=function(){$('exp').disabled=this.checked;if(this.checked)$('exp').value=''};
   $('name').oninput=autoCat;
@@ -738,10 +772,22 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
 
   /* ---------- Google sign-in ---------- */
   function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=function(){rej(new Error('load'))};document.head.appendChild(s)})}
+  /* keep the live access token for the rest of this browser tab's session, so a page refresh
+     doesn't throw the person back to the sign-in screen while the token is still valid */
+  function saveSession(){try{sessionStorage.setItem(SESSKEY,JSON.stringify({tok:tok,tokExp:tokExp,role:role,email:lastEmail}))}catch(e){}}
+  function restoreSession(){
+    try{
+      var s=JSON.parse(sessionStorage.getItem(SESSKEY)||'null');
+      if(s&&s.tok&&s.email&&s.email===lastEmail&&s.tokExp>Date.now()+5000){tok=s.tok;tokExp=s.tokExp;role=s.role;return true}
+    }catch(e){}
+    return false;
+  }
+  function clearSession(){try{sessionStorage.removeItem(SESSKEY)}catch(e){}}
   function setAuth(){
     var on=!!tok&&Date.now()<tokExp,isOwner=on&&role==='owner';
     $('drvBtn').classList.toggle('on',on);$('drvTxt').textContent=on?(role==='owner'?'Owner':role==='viewer'?'Viewer':'Connected'):'Connect';
-    $('drvBtn').title=on?'Tap to sign out':'Sign in with Google';
+    $('drvBtn').title=on?'Signed in'+(lastEmail?' as '+lastEmail:''):'Sign in with Google';
+    $('logoutBtn').hidden=!on;
     $('refBtn').hidden=!(on&&role);$('repBtn').hidden=!!CFG.clientId&&!on;
     $('pickRow').hidden=!(isOwner&&CFG.apiKey);$('upRow').hidden=!isOwner;
     var lock=!!CFG.clientId&&!on;document.body.classList.toggle('locked',lock);$('gate').hidden=!lock;
@@ -750,12 +796,15 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   }
   function initAuth(){
     if(!CFG.clientId)return;
+    var restored=restoreSession();
+    if(restored)setAuth();
     loadScript('https://accounts.google.com/gsi/client').then(function(){
       tc=google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.events',error_callback:function(e){if(pend)pend.rej(e);pend=null;if(!tok)setAuth()},callback:function(r){
         if(r.error){if(pend)pend.rej(r);pend=null;msg('Google sign-in failed: '+r.error);return}
-        tok=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;if(pend)pend.res(tok);pend=null;msg('');setAuth();afterSignIn();
+        tok=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;saveSession();if(pend)pend.res(tok);pend=null;msg('');setAuth();afterSignIn();
       }});
-      if(lastEmail){try{tc.requestAccessToken({hint:lastEmail})}catch(e){}}
+      if(restored)afterSignIn();
+      else if(lastEmail){try{tc.requestAccessToken({hint:lastEmail})}catch(e){}}
     }).catch(function(){msg('Could not load Google sign-in. Check your connection or ad blocker.')});
   }
   function token(){
@@ -766,7 +815,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   }
   function api(path,opt){return token().then(function(t){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});return fetch('https://www.googleapis.com'+path,opt)}).then(function(r){if(!r.ok)throw new Error(r.status);return r})}
   function gj(path,opt){return api(path,opt).then(function(r){return r.json()})}
-  function signOut(){if(tok){try{google.accounts.oauth2.revoke(tok,function(){})}catch(e){}}tok=null;role=null;folderId=null;dataId=null;lastEmail='';fcache={};try{localStorage.removeItem('doc-tracker-last')}catch(e){}closeView();setAuth()}
+  function signOut(){if(tok){try{google.accounts.oauth2.revoke(tok,function(){})}catch(e){}}tok=null;role=null;folderId=null;dataId=null;lastEmail='';fcache={};try{localStorage.removeItem('doc-tracker-last')}catch(e){}clearSession();closeView();setAuth()}
 
   /* ---------- Drive: folders, data, files ---------- */
   function afterSignIn(){
@@ -774,7 +823,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
       var em=((j.user&&j.user.emailAddress)||'').toLowerCase();
       if(OWNER&&em===OWNER)role='owner';else if(VIEWER&&em===VIEWER)role='viewer';
       else{signOut();msg(OWNER&&VIEWER?'This Google account is not allowed. Use '+OWNER+' or '+VIEWER+'.':'Set OWNER_EMAIL and VIEWER_EMAIL in the environment.');return}
-      lastEmail=em;try{localStorage.setItem('doc-tracker-last',em)}catch(e){}loadCache();
+      lastEmail=em;try{localStorage.setItem('doc-tracker-last',em)}catch(e){}loadCache();saveSession();
       return findRoot().then(loadRemote).then(function(){lastSync=Date.now()});
     }).then(function(){setAuth();runSync()}).catch(function(){msg('Could not read from Drive. Check that the Drive API is enabled and that you used an allowed account.');setAuth()});
   }
@@ -922,6 +971,58 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   }
 
 
+  /* ---------- select mode: bulk share / print ---------- */
+  function toggleSel(id){if(sel[id])delete sel[id];else sel[id]=1;render()}
+  function toggleSelectMode(){selMode=!selMode;if(!selMode)sel={};openMenu=null;render()}
+  function selectedDocs(){return docs.filter(function(d){return sel[d.id]})}
+  function docLine(d){return '• '+ttl(d)+(d.docNo?' (No. '+d.docNo+')':'')+' - '+(d.expiry?(status(d)==='expired'?'EXPIRED ':'valid till ')+fmt(d.expiry):'no expiry')+(d.link&&/^https:\/\//.test(d.link)?' - '+d.link:'')}
+  function selText(list){
+    var L=['Bahar Service Station · documents ('+fmt(iso(new Date()))+')'];
+    list.slice().sort(byExp).forEach(function(d){L.push(docLine(d))});
+    return L.join('\n');
+  }
+  function shareSelected(){
+    var list=selectedDocs();if(!list.length){msg('Select at least one document first.');return}
+    var t=selText(list);
+    if(navigator.share)navigator.share({title:'Documents',text:t}).catch(function(){});
+    else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+  }
+  function printSelected(){
+    var list=selectedDocs();if(!list.length){msg('Select at least one document first.');return}
+    openSelectionPrint(list,'Selected documents');
+  }
+  function copyLink(url){
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){msg('Link copied.')},function(){msg('Could not copy the link.')});
+    else msg('Copying is not supported in this browser.');
+  }
+  /* share a single document: its Drive link, its locally-stored file, or just its details as text */
+  function shareDoc(d){
+    var t=ttl(d)+(d.docNo?' (No. '+d.docNo+')':'')+' - '+(d.expiry?(status(d)==='expired'?'EXPIRED ':'valid till ')+fmt(d.expiry):'no expiry'),https=/^https:\/\//.test(d.link||'');
+    function textShare(extra){
+      var full=t+(extra?' - '+extra:'');
+      if(navigator.share)navigator.share({title:ttl(d),text:full}).catch(function(){});
+      else window.open('https://wa.me/?text='+encodeURIComponent(full),'_blank');
+    }
+    if(https){
+      if(navigator.share)navigator.share({title:ttl(d),text:t,url:d.link}).catch(function(){});
+      else textShare(d.link);
+      return;
+    }
+    if(d.file){
+      idbGet(d.id).then(function(b){
+        if(b){
+          try{
+            var f=new File([b],d.file.name,{type:d.file.type});
+            if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({title:ttl(d),text:t,files:[f]}).catch(function(){});
+          }catch(e){}
+        }
+        textShare();
+      }).catch(function(){textShare()});
+      return;
+    }
+    textShare();
+  }
+
   /* ---------- report: print / share per person ---------- */
   function byExp(a,b){var x=a.expiry||'9999',y=b.expiry||'9999';return x===y?ttl(a).localeCompare(ttl(b)):(x<y?-1:1)}
   function repRows(k){
@@ -950,8 +1051,24 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     return L.join('\n');
   }
   function openReport(){
+    repMode='full';$('rctl').hidden=false;$('rtitle').textContent='Report';
     var h=$('rhold');fillSel(h,[['all','Everyone']].concat(HKEYS.map(function(k){return [k,HOLDERS[k].label]})),st.hold);
     $('rstat').value='all';renderReport();$('repModal').classList.add('on');
+  }
+  /* print (or share) a fixed list of documents, e.g. a selection or a single document, reusing the report modal */
+  function renderSelectionReport(list,title){
+    var b=$('rbody');b.innerHTML='';var today=fmt(iso(new Date()));
+    b.appendChild(mk('h2','','Bahar Service Station · '+title));b.appendChild(mk('p','','As of '+today));
+    if(!list.length){b.appendChild(mk('p','','No documents selected.'));return}
+    var t=mk('table','rt'),hd=mk('tr');['Document','Person','No.','Issued','Valid till','Status'].forEach(function(x){hd.appendChild(mk('th','',x))});t.appendChild(hd);
+    list.slice().sort(byExp).forEach(function(d){var tr=mk('tr'),x=status(d);
+      tr.appendChild(mk('td','',ttl(d)));tr.appendChild(mk('td','',HOLDERS[holderOf(d)].short));tr.appendChild(mk('td','',d.docNo||'-'));tr.appendChild(mk('td','',d.issueDate?fmt(d.issueDate):'-'));tr.appendChild(mk('td','',d.expiry?fmt(d.expiry):'-'));
+      tr.appendChild(mk('td',x==='expired'?'x':x==='soon'?'w':'',stText(d)));t.appendChild(tr)});
+    b.appendChild(t);
+  }
+  function openSelectionPrint(list,title){
+    repMode='selection';repSelDocs=list;$('rctl').hidden=true;$('rtitle').textContent=title;
+    renderSelectionReport(list,title);$('repModal').classList.add('on');
   }
   $('repBtn').onclick=openReport;
   $('rhold').onchange=$('rstat').onchange=renderReport;
@@ -960,7 +1077,7 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
   $('rprint').onclick=function(){document.body.classList.add('printing');window.print();setTimeout(function(){document.body.classList.remove('printing')},500)};
   window.addEventListener('afterprint',function(){document.body.classList.remove('printing')});
   $('rshare').onclick=function(){
-    var t=repText();
+    var t=repMode==='selection'?selText(repSelDocs):repText();
     if(navigator.share)navigator.share({title:'Documents',text:t}).catch(function(){});
     else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
   };
@@ -975,7 +1092,13 @@ form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
     try{localStorage.setItem('doc-tracker-cfg',JSON.stringify(CFG))}catch(x){}
     tok=null;tc=null;closeSet();initAuth();setAuth();
   };
-  $('drvBtn').onclick=function(){if(tok){signOut();msg('Signed out.')}else token().catch(function(){})};
+  $('drvBtn').onclick=function(){if(tok)msg('Signed in as '+(role==='owner'?'Owner':role==='viewer'?'Viewer':'Connected')+(lastEmail?' ('+lastEmail+')':''));else token().catch(function(){})};
+  function openLogout(){$('lotMsg').textContent='Signed in as '+(role==='owner'?'Owner':role==='viewer'?'Viewer':'')+(lastEmail?' ('+lastEmail+')':'')+'. You\'ll need to sign in again to continue.';$('logoutModal').classList.add('on')}
+  function closeLogout(){$('logoutModal').classList.remove('on')}
+  $('logoutBtn').onclick=openLogout;
+  $('logoutCancel').onclick=closeLogout;
+  $('logoutModal').onclick=function(e){if(e.target===this)closeLogout()};
+  $('logoutConfirm').onclick=function(){closeLogout();signOut();msg('Signed out.')};
   $('gateBtn').onclick=function(){token().catch(function(){})};
   $('refBtn').onclick=function(){refresh(true)};
   $('pickBtn').onclick=pick;
