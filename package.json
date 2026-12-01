@@ -1,0 +1,9 @@
+{
+  "name": "bahar-doc-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-env.mjs",
+    "dev": "node build-env.mjs && npx serve dist"
+  }
+}
